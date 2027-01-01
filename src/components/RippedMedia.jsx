@@ -1,5 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Filesystem, Directory } from '@capacitor/filesystem';
+import { registerPlugin } from '@capacitor/core';
+
+const SovereignMediaDownloader = registerPlugin('SovereignMediaDownloader');
 
 // Returns { mime, kind } where kind is one of: video / audio / image / unknown.
 // The kind drives which media element gets rendered — critical because .dat
@@ -190,6 +193,31 @@ export function RippedMedia({ onNavigate }) {
         }
     };
 
+    const remuxFile = async (file) => {
+        if (!vaultKey) {
+            setGlobalError("Enter your vault key first.");
+            return;
+        }
+        setGlobalError('');
+        setPerFileState(prev => ({ ...prev, [file.name]: 'remuxing' }));
+        try {
+            await SovereignMediaDownloader.remuxVaultFile({
+                filename: file.name,
+                vaultKey
+            });
+            setPerFileState(prev => {
+                const copy = { ...prev };
+                delete copy[file.name];
+                return copy;
+            });
+            await loadMedia();
+            window.dispatchEvent(new Event('sovereign_media_updated'));
+        } catch (e) {
+            const raw = (e && e.message) ? e.message : String(e);
+            setPerFileState(prev => ({ ...prev, [file.name]: 'error:' + raw }));
+        }
+    };
+
     const deleteFile = async (file) => {
         if (!window.confirm(`Delete "${file.name}"?`)) return;
         try {
@@ -311,6 +339,7 @@ export function RippedMedia({ onNavigate }) {
                     mediaFiles.map((file) => {
                         const state = perFileState[file.name];
                         const isDecrypting = state === 'decrypting';
+                        const isRemuxing = state === 'remuxing';
                         const error = (state && state.startsWith('error:')) ? state.slice(6) : null;
                         const size = fileSizes[file.name];
                         const ext = (file.name.split('.').pop() || '?').toLowerCase();
@@ -331,6 +360,16 @@ export function RippedMedia({ onNavigate }) {
                                         </div>
                                     </div>
                                     <div className="flex gap-1.5 shrink-0">
+                                        {ext === 'ts' && (
+                                            <button
+                                                onClick={() => remuxFile(file)}
+                                                disabled={isRemuxing || !vaultKey}
+                                                className="bg-emerald-900/50 text-emerald-300 font-bold px-2 py-2 rounded-lg text-[10px] tracking-wider active:scale-95 transition-all disabled:opacity-40"
+                                                title="Remux .ts to .mp4 for universal playback"
+                                            >
+                                                {isRemuxing ? '…' : '→ MP4'}
+                                            </button>
+                                        )}
                                         <button
                                             onClick={() => unlockMedia(file)}
                                             disabled={isDecrypting || !vaultKey}

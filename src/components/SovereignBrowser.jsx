@@ -4,6 +4,7 @@ import { registerPlugin } from '@capacitor/core';
 
 const StealthBrowser = registerPlugin('StealthBrowser');
 const SovereignMediaDownloader = registerPlugin('SovereignMediaDownloader');
+const ScreenRecorder = registerPlugin('ScreenRecorder');
 
 export function SovereignBrowser({ onNavigate }) {
     const [tabs, setTabs] = useState([{ id: 1, title: 'New Tab', url: 'https://' }]);
@@ -20,6 +21,7 @@ export function SovereignBrowser({ onNavigate }) {
     const [vaultKey, setVaultKey] = useState('');
     const [bookmarks, setBookmarks] = useState([]);
     const [isUnlocked, setIsUnlocked] = useState(false);
+    const [recording, setRecording] = useState(false);
 
     // --- Ad blocker state ------------------------------------------------
     const [adBlockEnabled, setAdBlockEnabled] = useState(true);
@@ -99,6 +101,36 @@ export function SovereignBrowser({ onNavigate }) {
             setBookmarks(JSON.parse(new TextDecoder().decode(decryptedBuffer)));
             setIsUnlocked(true);
         } catch (e) { alert("❌ Decryption Failed. Incorrect Vault Key."); }
+    };
+
+    const startScreenRecord = async () => {
+        if (!vaultKey) { alert("Set vault key first"); return; }
+        try {
+            await ScreenRecorder.requestPermission();
+            await ScreenRecorder.start({
+                vaultKey,
+                filename: `screen_${Date.now()}`
+            });
+            setRecording(true);
+        } catch (e) {
+            alert("Screen record failed:\n\n" + (e.message || String(e)));
+        }
+    };
+
+    const stopScreenRecord = async () => {
+        try {
+            const result = await ScreenRecorder.stop();
+            setRecording(false);
+            if (result && result.success) {
+                window.dispatchEvent(new Event('sovereign_media_updated'));
+                alert("✅ Screen capture saved to vault: " + result.filename);
+            } else {
+                alert("Recording failed:\n\n" + (result && result.error ? result.error : 'unknown'));
+            }
+        } catch (e) {
+            setRecording(false);
+            alert("Stop failed:\n\n" + (e.message || String(e)));
+        }
     };
 
     const handleNavigate = async (targetUrl, tabId = null) => {
@@ -194,19 +226,59 @@ export function SovereignBrowser({ onNavigate }) {
                         .replace(/[^a-zA-Z0-9_-]/g, '_')
                         .substring(0, 40);
 
-                    const stream = await yt.download(videoId, { type: 'video+audio', quality: 'best', format: 'mp4' });
-                    const reader = stream.getReader();
-                    const chunks = [];
-                    let totalLen = 0;
-                    while (true) {
-                        const { done, value } = await reader.read();
-                        if (done) break;
-                        chunks.push(value);
-                        totalLen += value.length;
+                    // Google rotates the signed API every ~6 months, breaking
+                    // whichever youtubei.js version you happen to have pinned.
+                    // Ladder: yt.download() -> chooseFormat + stream -> raw fetch().
+                    const streamToUint8 = async (readable) => {
+                        const reader = readable.getReader();
+                        const chunks = [];
+                        let total = 0;
+                        while (true) {
+                            const { done, value } = await reader.read();
+                            if (done) break;
+                            chunks.push(value);
+                            total += value.length;
+                        }
+                        const out = new Uint8Array(total);
+                        let off = 0;
+                        for (const c of chunks) { out.set(c, off); off += c.length; }
+                        return out;
+                    };
+
+                    let fullBuf = null;
+                    let strategyUsed = '';
+                    const strategies = [
+                        ['yt.download', async () => {
+                            const stream = await yt.download(videoId, { type: 'video+audio', quality: 'best', format: 'mp4' });
+                            return await streamToUint8(stream);
+                        }],
+                        ['chooseFormat+download', async () => {
+                            const fmt = ytInfo.chooseFormat({ type: 'video+audio', quality: 'best' });
+                            if (!fmt) throw new Error('no format');
+                            const stream = await fmt.download();
+                            return await streamToUint8(stream);
+                        }],
+                        ['chooseFormat+fetch', async () => {
+                            const fmt = ytInfo.chooseFormat({ type: 'video+audio', quality: 'best' });
+                            if (!fmt || !fmt.url) throw new Error('no format url');
+                            const res = await fetch(fmt.url);
+                            if (!res.ok) throw new Error('HTTP ' + res.status);
+                            return new Uint8Array(await res.arrayBuffer());
+                        }],
+                    ];
+                    let lastErr = null;
+                    for (const [name, fn] of strategies) {
+                        try {
+                            fullBuf = await fn();
+                            strategyUsed = name;
+                            break;
+                        } catch (e) {
+                            console.warn(`YT strategy "${name}" failed:`, e);
+                            lastErr = e;
+                        }
                     }
-                    const fullBuf = new Uint8Array(totalLen);
-                    let offset = 0;
-                    for (const c of chunks) { fullBuf.set(c, offset); offset += c.length; }
+                    if (!fullBuf) throw lastErr || new Error('All YouTube strategies failed');
+                    console.log('YouTube rip succeeded via:', strategyUsed);
 
                     const key = await getCryptoKey(vaultKey);
                     const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -248,7 +320,7 @@ export function SovereignBrowser({ onNavigate }) {
                     const raw = (e && e.message) ? e.message : String(e);
                     let msg = raw;
                     if (raw.includes('DRM_PROTECTED')) {
-                        msg = "This video is DRM-protected (Widevine/PlayReady). The hardware decoder can't be copied — try the site's lower-quality feed or screen-record it.";
+                        msg = "This video is DRM-protected (Widevine/PlayReady). The hardware decoder can't be copied — use the Screen Record button in Browser settings below as a workaround.";
                     } else if (raw.includes('HTTP 404') || raw.includes('404')) {
                         msg = "Video URL returned 404 (link expired). Re-open the page and try again.";
                     } else if (raw.includes('HTTP 403')) {
@@ -381,6 +453,30 @@ export function SovereignBrowser({ onNavigate }) {
                                 </div>
                             )}
                         </div>
+                    </div>
+
+                    {/* SCREEN RECORDER — Widevine workaround */}
+                    <div className="bg-zinc-900 rounded-xl border border-zinc-800 p-4 flex flex-col gap-3 mt-4">
+                        <div className="flex items-center justify-between">
+                            <div className="flex flex-col">
+                                <span className="text-sm font-medium text-amber-400">Screen record</span>
+                                <span className="text-[11px] text-zinc-500 mt-0.5">
+                                    {recording ? 'Recording — tap Stop when done' : 'Workaround for DRM-protected video'}
+                                </span>
+                            </div>
+                        </div>
+                        {!recording ? (
+                            <button onClick={startScreenRecord} className="sov-btn sov-btn-primary sov-btn-sm w-full">
+                                ▶ Start recording
+                            </button>
+                        ) : (
+                            <button onClick={stopScreenRecord} className="sov-btn sov-btn-danger-solid sov-btn-sm w-full">
+                                ⏹ Stop and save
+                            </button>
+                        )}
+                        <p className="text-[10px] text-zinc-500 leading-relaxed">
+                            Turn off Screenshot Shield first if you get black frames. Tap Start, play the video in fullscreen, then close the browser dialog and come back here to tap Stop.
+                        </p>
                     </div>
 
                     {/* AD BLOCKER */}

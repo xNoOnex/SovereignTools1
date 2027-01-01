@@ -67,6 +67,11 @@ try {
 
 dependencies {
     implementation "dev.rikka.shizuku:api:13.1.5"
+    // Media3 Transformer = on-device TS/fMP4 → canonical MP4 remux.
+    // Replaces the ffmpeg-kit dependency we would have needed otherwise.
+    implementation "androidx.media3:media3-transformer:1.3.1"
+    implementation "androidx.media3:media3-exoplayer:1.3.1"
+    implementation "androidx.media3:media3-common:1.3.1"
 }
 
 

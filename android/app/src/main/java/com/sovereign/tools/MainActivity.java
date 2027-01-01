@@ -23,6 +23,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(ScreenshotShieldPlugin.class);
         registerPlugin(SovereignGattPlugin.class);
         registerPlugin(SovereignMediaDownloader.class);
+        registerPlugin(ScreenRecorderPlugin.class);
 
         super.onCreate(savedInstanceState);
         
