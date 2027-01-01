@@ -50,12 +50,44 @@ import java.util.List;
 @CapacitorPlugin(name = "StealthBrowser")
 public class StealthBrowser extends Plugin {
 
-    private static final String[] AD_SERVERS = {
-        "doubleclick.net", "google-analytics.com", "googlesyndication.com",
-        "facebook.com/tr", "connect.facebook.net", "googleadservices.com",
-        "amazon-adsystem.com", "taboola.com", "outbrain.com", "criteo.com",
-        "scorecardresearch.com", "quantserve.com", "zedo.com", "moatads.com"
+    // --- AD BLOCK ENGINE --------------------------------------------------
+    // Host-suffix blocklist. A request is blocked when its host equals, or
+    // ends with "." + one of these suffixes (so ad.doubleclick.net matches
+    // doubleclick.net). Suffix matching survives the new CDN subdomains that
+    // ad networks spin up every few weeks.
+    private static final String[] AD_HOST_SUFFIXES = {
+        "doubleclick.net", "google-analytics.com", "googletagmanager.com",
+        "googletagservices.com", "googlesyndication.com", "googleadservices.com",
+        "adservice.google.com", "connect.facebook.net", "an.facebook.com",
+        "amazon-adsystem.com", "taboola.com", "outbrain.com",
+        "criteo.com", "criteo.net", "scorecardresearch.com", "quantserve.com",
+        "zedo.com", "moatads.com", "adsrvr.org", "adnxs.com",
+        "pubmatic.com", "rubiconproject.com", "openx.net", "casalemedia.com",
+        "2mdn.net", "adform.net", "flashtalking.com", "yieldmo.com",
+        "sharethrough.com", "teads.tv", "smartadserver.com", "adsafeprotected.com",
+        "serving-sys.com", "media.net", "popads.net", "adroll.com",
+        "revcontent.com", "mgid.com", "zergnet.com", "bidswitch.net",
+        "contextweb.com", "sitescout.com", "gumgum.com", "indexww.com",
+        "adnium.com", "adcolony.com", "applovin.com", "chartboost.com"
     };
+
+    // URL-substring rules for trackers that ride on shared hosts.
+    // facebook.com/tr reports on facebook.com, so a host-only match misses it.
+    private static final String[] AD_URL_PATTERNS = {
+        "facebook.com/tr",
+        "/pagead/",
+        "google-analytics.com/collect",
+        "/adsbygoogle.js",
+        "/adserver",
+        "/banner?",
+        "/ads?"
+    };
+
+    // Ad block state - plugin-level so it survives dialog teardown.
+    private boolean adBlockEnabled = true;
+    private final java.util.Set<String> adBlockAllowHosts = new java.util.HashSet<>();
+    private final java.util.concurrent.atomic.AtomicInteger adBlockCount =
+        new java.util.concurrent.atomic.AtomicInteger(0);
 
     private static final String MOBILE_CHROME_UA =
         "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) " +
@@ -95,6 +127,8 @@ public class StealthBrowser extends Plugin {
         View customView;
         WebChromeClient.CustomViewCallback customViewCallback;
         boolean showingErrorPage = false;
+        TextView blockCounterView;
+        int blockedCount = 0;
     }
 
     private int dp(int v) {
@@ -173,6 +207,51 @@ public class StealthBrowser extends Plugin {
         }
     }
 
+    // ---------- Ad block control API ----------
+
+    @PluginMethod
+    public void setAdBlock(PluginCall call) {
+        Boolean enabled = call.getBoolean("enabled");
+        if (enabled != null) adBlockEnabled = enabled;
+
+        // Refresh the live counter badge in any currently open dialog.
+        DialogState st = current;
+        if (st != null && st.blockCounterView != null && getActivity() != null) {
+            final String label = adBlockEnabled
+                ? ("AD " + st.blockedCount)
+                : "AD OFF";
+            final TextView badge = st.blockCounterView;
+            getActivity().runOnUiThread(() -> badge.setText(label));
+        }
+
+        JSObject ret = new JSObject();
+        ret.put("enabled", adBlockEnabled);
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void setAdBlockAllowlist(PluginCall call) {
+        JSONArray hosts = call.getArray("hosts");
+        adBlockAllowHosts.clear();
+        if (hosts != null) {
+            for (int i = 0; i < hosts.length(); i++) {
+                try {
+                    String h = hosts.getString(i);
+                    if (h != null && !h.isEmpty()) adBlockAllowHosts.add(h.toLowerCase());
+                } catch (Exception ignored) {}
+            }
+        }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void getAdBlockStats(PluginCall call) {
+        JSObject ret = new JSObject();
+        ret.put("enabled", adBlockEnabled);
+        ret.put("blockedTotal", adBlockCount.get());
+        call.resolve(ret);
+    }
+
     private void buildBrowserDialog(final DialogState st) {
         st.dialog = new Dialog(getActivity(), android.R.style.Theme_NoTitleBar_Fullscreen);
         st.dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -226,8 +305,18 @@ public class StealthBrowser extends Plugin {
         menuBtn.setLayoutParams(new LinearLayout.LayoutParams(dp(48), ViewGroup.LayoutParams.MATCH_PARENT));
         menuBtn.setOnClickListener(v -> showMenu(st, menuBtn));
 
+        // Live "AD N" counter badge — updates as ads are blocked.
+        st.blockCounterView = new TextView(getActivity());
+        st.blockCounterView.setText(adBlockEnabled ? "AD 0" : "AD OFF");
+        st.blockCounterView.setTextColor(0xFF71717A);
+        st.blockCounterView.setTextSize(9);
+        st.blockCounterView.setPadding(dp(4), 0, dp(4), 0);
+        st.blockCounterView.setLayoutParams(new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
         topBar.addView(closeBtn);
         topBar.addView(st.urlInput);
+        topBar.addView(st.blockCounterView);
         topBar.addView(menuBtn);
 
         // ---------- TAB STRIP ----------
@@ -255,7 +344,10 @@ public class StealthBrowser extends Plugin {
         settings.setDatabaseEnabled(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        settings.setJavaScriptCanOpenWindowsAutomatically(true);
+        // False — we redirect window.open() ourselves in the WebChromeClient.
+        // Leaving it true lets ad networks spawn real Android popups that
+        // cover the whole screen and hijack the back button.
+        settings.setJavaScriptCanOpenWindowsAutomatically(false);
         settings.setUserAgentString(MOBILE_CHROME_UA);
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
@@ -296,6 +388,35 @@ public class StealthBrowser extends Plugin {
                     st.customViewCallback = null;
                 }
             }
+
+            @Override
+            public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture,
+                                          android.os.Message resultMsg) {
+                // Popup redirector: any window.open() / target=_blank becomes a
+                // fresh tab in our own swiper rather than an Android popup window.
+                // Ad networks love window.open for full-screen interstitials.
+                WebView tempView = new WebView(getActivity());
+                tempView.setWebViewClient(new WebViewClient() {
+                    @Override
+                    public void onPageStarted(WebView v, String url, android.graphics.Bitmap favicon) {
+                        if (url != null && !url.isEmpty() && !url.equals("about:blank")) {
+                            TabItem fresh = new TabItem(System.currentTimeMillis(), url, shortenTitle(url));
+                            st.tabs.add(fresh);
+                            st.activeTabId = fresh.id;
+                            st.webView.loadUrl(url);
+                            rebuildTabBar(st);
+                            v.stopLoading();
+                        }
+                    }
+                });
+                if (resultMsg != null && resultMsg.obj instanceof WebView.WebViewTransport) {
+                    WebView.WebViewTransport transport = (WebView.WebViewTransport) resultMsg.obj;
+                    transport.setWebView(tempView);
+                    resultMsg.sendToTarget();
+                    return true;
+                }
+                return false;
+            }
         };
         st.webView.setWebChromeClient(st.chromeClient);
 
@@ -325,9 +446,22 @@ public class StealthBrowser extends Plugin {
 
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                if (!adBlockEnabled) return null;
                 String url = request.getUrl().toString();
                 if (isAdOrTracker(url)) {
-                    return new WebResourceResponse("text/plain", "UTF-8", new ByteArrayInputStream(new byte[0]));
+                    st.blockedCount++;
+                    adBlockCount.incrementAndGet();
+                    final TextView badge = st.blockCounterView;
+                    if (badge != null && getActivity() != null) {
+                        final int total = st.blockedCount;
+                        getActivity().runOnUiThread(() -> badge.setText("AD " + total));
+                    }
+                    // 204 No Content with an empty body. A 200 text/plain here
+                    // fools some ad scripts into thinking they got a valid
+                    // (empty) response and JSON.parse("") throws page errors.
+                    return new WebResourceResponse(
+                        "text/plain", "UTF-8", 204, "No Content",
+                        null, new ByteArrayInputStream(new byte[0]));
                 }
                 return super.shouldInterceptRequest(view, request);
             }
@@ -632,10 +766,38 @@ public class StealthBrowser extends Plugin {
     // ---------- Menu, ad block, ripper ----------
 
     private boolean isAdOrTracker(String url) {
-        if (url == null) return false;
-        for (String server : AD_SERVERS) {
-            if (url.contains(server)) return true;
-        }
+        if (url == null || url.isEmpty()) return false;
+        try {
+            android.net.Uri uri = android.net.Uri.parse(url);
+            String host = uri.getHost();
+            if (host == null) return false;
+            host = host.toLowerCase();
+
+            // Per-site allowlist: user tapped "disable blocking on this site".
+            // Match the host itself and every parent domain (a.b.youtube.com
+            // matches youtube.com in the allowlist).
+            if (!adBlockAllowHosts.isEmpty()) {
+                if (adBlockAllowHosts.contains(host)) return false;
+                int dot = host.indexOf('.');
+                while (dot > 0) {
+                    String parent = host.substring(dot + 1);
+                    if (adBlockAllowHosts.contains(parent)) return false;
+                    dot = host.indexOf('.', dot + 1);
+                }
+            }
+
+            // Host suffix match — pagead2.googlesyndication.com matches
+            // googlesyndication.com.
+            for (String suffix : AD_HOST_SUFFIXES) {
+                if (host.equals(suffix) || host.endsWith("." + suffix)) return true;
+            }
+
+            // Path patterns for trackers that live on shared hosts.
+            String lowerUrl = url.toLowerCase();
+            for (String pattern : AD_URL_PATTERNS) {
+                if (lowerUrl.contains(pattern)) return true;
+            }
+        } catch (Exception ignored) {}
         return false;
     }
 

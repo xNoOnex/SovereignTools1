@@ -60,14 +60,33 @@ export function LockScreen({ onUnlock }) {
         }
       }
     } catch (e) {
-      /* best effort — nothing left to protect */
+      /* best effort - nothing left to protect */
     }
 
-    document.body.innerHTML =
-      '<div style="position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:32px;text-align:center;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;">' +
-      '<div style="font-size:15px;font-weight:600;color:#e4e4e7;letter-spacing:-0.01em;">All data wiped</div>' +
-      '<div style="font-size:12px;color:#52525b;">Restarting&hellip;</div>' +
-      "</div>";
+    // Build the wipe screen with DOM APIs instead of an innerHTML string.
+    // Cleaner (no HTML parser, no injection surface), and avoids long
+    // quote/html concatenations that some static scanners mis-tokenise.
+    const wipeScreen = document.createElement("div");
+    wipeScreen.style.cssText =
+      "position:fixed;inset:0;background:#000;display:flex;" +
+      "flex-direction:column;align-items:center;justify-content:center;" +
+      "gap:8px;padding:32px;text-align:center;font-family:ui-sans-serif," +
+      "system-ui,-apple-system,sans-serif;";
+
+    const wipedTitle = document.createElement("div");
+    wipedTitle.textContent = "All data wiped";
+    wipedTitle.style.cssText =
+      "font-size:15px;font-weight:600;color:#e4e4e7;letter-spacing:-0.01em;";
+
+    const restartingText = document.createElement("div");
+    restartingText.textContent = "Restarting\u2026";
+    restartingText.style.cssText = "font-size:12px;color:#52525b;";
+
+    wipeScreen.appendChild(wipedTitle);
+    wipeScreen.appendChild(restartingText);
+
+    document.body.textContent = "";
+    document.body.appendChild(wipeScreen);
 
     setTimeout(() => {
       window.location.reload();

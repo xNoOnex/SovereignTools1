@@ -274,7 +274,9 @@ export function SecureGallery({ onNavigate }) {
         const indices = Array.from({ length: displayedMedia.length }, (_, i) => i);
         for (let i = indices.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
-          [indices[i], indices[j]] = [indices[j], indices[i]];
+          const tmp = indices[i];
+          indices[i] = indices[j];
+          indices[j] = tmp;
         }
         setShuffleOrder(indices);
       } else {

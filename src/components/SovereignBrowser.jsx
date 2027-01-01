@@ -3,6 +3,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { registerPlugin } from '@capacitor/core';
 
 const StealthBrowser = registerPlugin('StealthBrowser');
+const SovereignMediaDownloader = registerPlugin('SovereignMediaDownloader');
 
 export function SovereignBrowser({ onNavigate }) {
     const [tabs, setTabs] = useState([{ id: 1, title: 'New Tab', url: 'https://' }]);
@@ -13,11 +14,65 @@ export function SovereignBrowser({ onNavigate }) {
     const [proxyEnabled, setProxyEnabled] = useState(false);
     const [proxyHost, setProxyHost] = useState('127.0.0.1');
     const [proxyPort, setProxyPort] = useState('9050');
-    const [lowRamMode, setLowRamMode] = useState(false);
+
+    const [ripState, setRipState] = useState({ active: false, stage: '', percent: 0, filename: '' });
 
     const [vaultKey, setVaultKey] = useState('');
     const [bookmarks, setBookmarks] = useState([]);
     const [isUnlocked, setIsUnlocked] = useState(false);
+
+    // --- Ad blocker state ------------------------------------------------
+    const [adBlockEnabled, setAdBlockEnabled] = useState(true);
+    const [adBlockAllowHosts, setAdBlockAllowHosts] = useState(() => {
+        try { return JSON.parse(localStorage.getItem('sovereign_adblock_allow') || '[]'); }
+        catch { return []; }
+    });
+    const [blockedCount, setBlockedCount] = useState(0);
+
+    // Graceful call helper — the new native methods may not exist on an APK
+    // that hasn't been rebuilt yet; calling .setAdBlock() on a plugin proxy
+    // without the method throws synchronously, so wrap it.
+    const safeCall = (name, args = {}) => {
+        try {
+            const fn = StealthBrowser[name];
+            if (typeof fn !== 'function') return Promise.resolve(null);
+            const p = fn.call(StealthBrowser, args);
+            return (p && typeof p.catch === 'function') ? p.catch(() => null) : Promise.resolve(p);
+        } catch (e) { return Promise.resolve(null); }
+    };
+
+    const activeTab = tabs.find(t => t.id === activeTabId);
+    const activeHost = React.useMemo(() => {
+        try { return new URL(activeTab?.url || '').hostname; }
+        catch { return ''; }
+    }, [activeTab?.url]);
+
+    const toggleAllowCurrentSite = () => {
+        if (!activeHost) return;
+        setAdBlockAllowHosts(prev =>
+            prev.includes(activeHost)
+                ? prev.filter(h => h !== activeHost)
+                : [...prev, activeHost]
+        );
+    };
+
+    useEffect(() => {
+        try { localStorage.setItem('sovereign_adblock_allow', JSON.stringify(adBlockAllowHosts)); }
+        catch {}
+        safeCall('setAdBlockAllowlist', { hosts: adBlockAllowHosts });
+    }, [adBlockAllowHosts]);
+
+    useEffect(() => {
+        safeCall('setAdBlock', { enabled: adBlockEnabled });
+    }, [adBlockEnabled]);
+
+    useEffect(() => {
+        const t = setInterval(async () => {
+            const s = await safeCall('getAdBlockStats');
+            if (s && typeof s.blockedTotal === 'number') setBlockedCount(s.blockedTotal);
+        }, 2000);
+        return () => clearInterval(t);
+    }, []);
 
     const activeTabIdRef = useRef(activeTabId);
     useEffect(() => { activeTabIdRef.current = activeTabId; }, [activeTabId]);
@@ -115,138 +170,126 @@ export function SovereignBrowser({ onNavigate }) {
 
         // 3. Silently trigger God-Tier Ripper in the background
         const mediaListener = StealthBrowser.addListener('onMediaDetected', async (info) => {
-            try {
-                const targetLower = info.url.toLowerCase();
-                const key = await getCryptoKey(vaultKey);
-                let sanitizedTitle = `rip_${Date.now()}`;
+            if (!vaultKey) {
+                alert("Set your vault key before ripping");
+                return;
+            }
+            const targetLower = (info.url || '').toLowerCase();
+            const isYouTube = targetLower.includes('youtube.com') || targetLower.includes('youtu.be');
 
-                if (lowRamMode) {
-                    let isFirstChunk = true;
-                    const processAndAppendChunk = async (chunkBuffer, extType) => {
-                        const iv = crypto.getRandomValues(new Uint8Array(12));
-                        const encryptedBuffer = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, chunkBuffer);
-                        const combined = new Uint8Array(iv.length + encryptedBuffer.byteLength);
-                        combined.set(iv, 0); combined.set(new Uint8Array(encryptedBuffer), iv.length);
-                        let binaryStr = "";
-                        for (let j = 0; j < combined.byteLength; j++) binaryStr += String.fromCharCode(combined[j]);
-                        if (isFirstChunk) {
-                            try { await Filesystem.mkdir({ path: 'sovereign_media', directory: Directory.Data, recursive: true }); } catch(e) {}
-                            await Filesystem.writeFile({ path: `sovereign_media/${sanitizedTitle}_chunked.${extType}`, data: btoa(binaryStr), directory: Directory.Data });
-                            isFirstChunk = false;
-                        } else {
-                            await Filesystem.appendFile({ path: `sovereign_media/${sanitizedTitle}_chunked.${extType}`, data: btoa(binaryStr), directory: Directory.Data });
-                        }
-                    };
+            if (isYouTube) {
+                // YouTube runs through youtubei.js (signed API protocol — cannot be native)
+                try {
+                    setRipState({ active: true, stage: 'youtube', percent: 0, filename: 'YouTube' });
+                    const videoId = targetLower.includes('youtu.be/')
+                        ? info.url.split('youtu.be/')[1].split('?')[0]
+                        : targetLower.includes('/shorts/')
+                            ? info.url.split('/shorts/')[1].split('?')[0]
+                            : new URL(info.url).searchParams.get('v');
 
-                    if (targetLower.includes('youtube.com') || targetLower.includes('youtu.be')) {
-                        let videoId = targetLower.includes('youtu.be/') ? info.url.split('youtu.be/')[1].split('?')[0] : targetLower.includes('/shorts/') ? info.url.split('/shorts/')[1].split('?')[0] : new URL(info.url).searchParams.get('v');
-                        const { Innertube } = await import('youtubei.js/web');
-                        const yt = await Innertube.create();
-                        const ytInfo = await yt.getInfo(videoId);
-                        sanitizedTitle = (ytInfo.basic_info.title || `yt_${videoId}`).replace(/[^a-zA-Z0-9_-]/g, '_').substring(0, 40);
-                        const stream = await yt.download(videoId, { type: 'video+audio', quality: 'best', format: 'mp4' });
-        const reader = stream.getReader();
-        const chunks = [];
-        let totalLen = 0;
-        
-        // 1. Accumulate all chunks in memory first
-        while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            chunks.push(value);
-            totalLen += value.length;
-        }
-        
-        // 2. Combine into a single buffer
-        const fullBuf = new Uint8Array(totalLen);
-        let offset = 0;
-        for (let c of chunks) { 
-            fullBuf.set(c, offset); 
-            offset += c.length; 
-        }
-        
-        // 3. Encrypt the entire file at once with ONE IV
-        const iv = crypto.getRandomValues(new Uint8Array(12));
-        const enc = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, fullBuf);
-        
-        // 4. Prepend IV and prep for writing
-        const combined = new Uint8Array(12 + enc.byteLength);
-        combined.set(iv, 0); 
-        combined.set(new Uint8Array(enc), 12);
-        
-        const fr = new FileReader();
-        fr.onloadend = async () => {
-            const b64 = fr.result.split(',')[1];
-            await Filesystem.mkdir({ path: 'sovereign_media', directory: Directory.Data, recursive: true }).catch(()=>{});
-            await Filesystem.writeFile({ 
-                path: `sovereign_media/${sanitizedTitle}_${Date.now()}.mp4`, 
-                data: b64, 
-                directory: Directory.Data 
-            });
-        };
-        fr.readAsDataURL(new Blob([combined]));
-                    } else if (targetLower.includes('.m3u8')) {
-                        const rText = await (await fetch(info.url, { mode: 'cors' })).text();
-                        let baseUrl = info.url.substring(0, info.url.lastIndexOf('/') + 1);
-                        const chunkUrls = rText.split('\n').filter(line => line.trim() && !line.startsWith('#')).map(line => line.startsWith('http') ? line : baseUrl + line);
-                        for (let i = 0; i < chunkUrls.length; i++) {
-                            await processAndAppendChunk(await (await fetch(chunkUrls[i], { mode: 'cors' })).arrayBuffer(), 'ts');
-                            await new Promise(r => setTimeout(r, 15));
-                        }
-                    } else {
-                        const res = await fetch(info.url, { mode: 'cors' });
-                        const reader = res.body.getReader();
-                        while (true) { const { done, value } = await reader.read(); if (done) break; await processAndAppendChunk(value, 'mp4'); await new Promise(r => setTimeout(r, 15)); }
-                    }
-                    return; 
-                }
-
-                let mediaBuffer;
-                let ext = 'bin';
-
-                if (targetLower.includes('youtube.com') || targetLower.includes('youtu.be')) {
-                    let videoId = targetLower.includes('youtu.be/') ? info.url.split('youtu.be/')[1].split('?')[0] : targetLower.includes('/shorts/') ? info.url.split('/shorts/')[1].split('?')[0] : new URL(info.url).searchParams.get('v');
                     const { Innertube } = await import('youtubei.js/web');
                     const yt = await Innertube.create();
                     const ytInfo = await yt.getInfo(videoId);
-                    sanitizedTitle = (ytInfo.basic_info.title || `yt_${videoId}`).replace(/[^a-zA-Z0-9_-]/g, '_').substring(0, 40);
+                    const baseName = (ytInfo.basic_info.title || `yt_${videoId}`)
+                        .replace(/[^a-zA-Z0-9_-]/g, '_')
+                        .substring(0, 40);
+
                     const stream = await yt.download(videoId, { type: 'video+audio', quality: 'best', format: 'mp4' });
-                    const chunks = [];
                     const reader = stream.getReader();
-                    while (true) { const { done, value } = await reader.read(); if (done) break; chunks.push(value); }
-                    mediaBuffer = await new Blob(chunks).arrayBuffer();
-                    ext = 'mp4';
-                } else {
-                    const res = await fetch(info.url, { mode: 'cors' });
-                    mediaBuffer = await res.arrayBuffer();
-                    const contentType = res.headers.get('content-type') || '';
-                    if (contentType.includes('image/')) ext = 'jpg';
-                    else if (contentType.includes('video/')) ext = 'mp4';
-                    else if (contentType.includes('audio/')) ext = 'mp3';
-                    else ext = 'dat'; 
+                    const chunks = [];
+                    let totalLen = 0;
+                    while (true) {
+                        const { done, value } = await reader.read();
+                        if (done) break;
+                        chunks.push(value);
+                        totalLen += value.length;
+                    }
+                    const fullBuf = new Uint8Array(totalLen);
+                    let offset = 0;
+                    for (const c of chunks) { fullBuf.set(c, offset); offset += c.length; }
+
+                    const key = await getCryptoKey(vaultKey);
+                    const iv = crypto.getRandomValues(new Uint8Array(12));
+                    const enc = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, fullBuf);
+
+                    const combined = new Uint8Array(12 + enc.byteLength);
+                    combined.set(iv, 0);
+                    combined.set(new Uint8Array(enc), 12);
+
+                    const filename = `${baseName}_${Date.now()}.mp4`;
+                    const b64 = await new Promise((resolve) => {
+                        const fr = new FileReader();
+                        fr.onloadend = () => resolve(fr.result.split(',')[1]);
+                        fr.readAsDataURL(new Blob([combined]));
+                    });
+                    await Filesystem.mkdir({ path: 'sovereign_media', directory: Directory.Data, recursive: true }).catch(() => {});
+                    await Filesystem.writeFile({ path: `sovereign_media/${filename}`, data: b64, directory: Directory.Data });
+
+                    setRipState({ active: true, stage: 'done', percent: 100, filename });
+                    // Notify any open RippedMedia view so it refreshes its list.
+                    window.dispatchEvent(new Event('sovereign_media_updated'));
+                    setTimeout(() => setRipState(s => ({ ...s, active: false })), 3000);
+                } catch (e) {
+                    console.error("YouTube rip failed:", e);
+                    alert("YouTube rip failed:\n\n" + (e.message || 'Unknown'));
+                    setRipState({ active: false, stage: '', percent: 0, filename: '' });
                 }
-
-                const iv = crypto.getRandomValues(new Uint8Array(12));
-                const encryptedBuffer = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, mediaBuffer);
-                const combined = new Uint8Array(iv.length + encryptedBuffer.byteLength);
-                combined.set(iv, 0); combined.set(new Uint8Array(encryptedBuffer), iv.length);
-
-                const fileReader = new FileReader();
-                fileReader.onloadend = async () => {
-                    const b64 = fileReader.result.split(',')[1];
-                    try { await Filesystem.mkdir({ path: 'sovereign_media', directory: Directory.Data, recursive: true }); } catch(e) {}
-                    await Filesystem.writeFile({ path: `sovereign_media/${sanitizedTitle}_${Date.now()}.${ext}`, data: b64, directory: Directory.Data });
-                };
-                fileReader.readAsDataURL(new Blob([combined]));
-            } catch (e) { console.error("Extraction Failed", e); } 
+            } else {
+                // Everything else: native downloader (bypasses CORS, sends session cookies)
+                try {
+                    await SovereignMediaDownloader.downloadAndEncrypt({
+                        url: info.url,
+                        referer: info.referer || '',
+                        vaultKey,
+                        isHls: targetLower.includes('.m3u8')
+                    });
+                } catch (e) {
+                    console.error("Native rip failed:", e);
+                    const raw = (e && e.message) ? e.message : String(e);
+                    let msg = raw;
+                    if (raw.includes('DRM_PROTECTED')) {
+                        msg = "This video is DRM-protected (Widevine/PlayReady). The hardware decoder can't be copied — try the site's lower-quality feed or screen-record it.";
+                    } else if (raw.includes('HTTP 404') || raw.includes('404')) {
+                        msg = "Video URL returned 404 (link expired). Re-open the page and try again.";
+                    } else if (raw.includes('HTTP 403')) {
+                        msg = "Video URL returned 403 (auth missing). Make sure the video plays once before ripping.";
+                    }
+                    alert("Rip failed:\n\n" + msg);
+                    setRipState({ active: false, stage: '', percent: 0, filename: '' });
+                }
+            }
         });
 
-        return () => { 
-            if (syncListener && syncListener.remove) syncListener.remove(); 
-            if (bookmarkListener && bookmarkListener.remove) bookmarkListener.remove();
-            if (mediaListener && mediaListener.remove) mediaListener.remove(); 
+        // 4. Progress updates from the native downloader (drives the progress bar)
+        const ripProgressListener = SovereignMediaDownloader.addListener('onRipProgress', (e) => {
+            setRipState(prev => ({
+                active: e.stage !== 'done',
+                stage: e.stage,
+                percent: e.percent || 0,
+                filename: e.filename || prev.filename || ''
+            }));
+            if (e.stage === 'done') {
+                // Broadcast so an open RippedMedia screen refreshes automatically.
+                window.dispatchEvent(new Event('sovereign_media_updated'));
+                setTimeout(() => setRipState(s => ({ ...s, active: false })), 3000);
+            }
+        });
+
+        // Capacitor 6 addListener() returns a Promise<PluginListenerHandle>,
+        // not a handle directly. The old code checked `if (p.remove)` on a
+        // Promise — always false — so listeners stacked up on every settings
+        // toggle. Each "Scan & Rip" tap fired the rip 2x, 3x, 4x.
+        return () => {
+            [syncListener, bookmarkListener, mediaListener, ripProgressListener].forEach(p => {
+                if (p && typeof p.then === 'function') {
+                    p.then(h => { try { h && h.remove && h.remove(); } catch (e) {} })
+                     .catch(() => {});
+                } else if (p && typeof p.remove === 'function') {
+                    try { p.remove(); } catch (e) {}
+                }
+            });
         };
-    }, [vaultKey, autoNuke, proxyEnabled, proxyHost, proxyPort, lowRamMode]);
+    }, [vaultKey, autoNuke, proxyEnabled, proxyHost, proxyPort]);
 
     return (
         <div className="flex flex-col h-full bg-black text-zinc-300 font-sans">
@@ -267,6 +310,28 @@ export function SovereignBrowser({ onNavigate }) {
                         <h2 className="text-xl font-semibold text-white">Browser</h2>
                         <button onClick={() => onNavigate('home')} className="sov-btn sov-btn-danger sov-btn-sm">Exit</button>
                     </div>
+
+                    {ripState.active && (
+                        <div className="bg-indigo-950/50 border border-indigo-700/60 rounded-xl p-3 mb-4 shadow-lg">
+                            <div className="flex justify-between items-center mb-2">
+                                <span className="text-xs font-mono text-indigo-300 truncate">
+                                    {ripState.stage === 'segments' ? '📡 Downloading segments' :
+                                     ripState.stage === 'downloading' ? '⬇️ Downloading' :
+                                     ripState.stage === 'playlist' ? '📋 Reading playlist' :
+                                     ripState.stage === 'youtube' ? '▶️ YouTube extract' :
+                                     ripState.stage === 'done' ? '✅ Saved' :
+                                     '💾 ' + (ripState.stage || '...')}
+                                </span>
+                                <span className="text-xs font-mono text-indigo-400">{ripState.percent}%</span>
+                            </div>
+                            <div className="w-full bg-black rounded-full h-1.5 overflow-hidden">
+                                <div className="bg-indigo-500 h-full transition-all duration-200" style={{ width: `${ripState.percent}%` }} />
+                            </div>
+                            {ripState.filename && (
+                                <p className="text-[10px] font-mono text-indigo-500/80 mt-1 truncate">{ripState.filename}</p>
+                            )}
+                        </div>
+                    )}
 
                     <h3 className="text-sm font-semibold text-zinc-300 mb-3">Tabs</h3>
                     <div className="grid grid-cols-2 gap-3 mb-8">
@@ -301,14 +366,6 @@ export function SovereignBrowser({ onNavigate }) {
                     <h3 className="text-sm font-semibold text-zinc-300 mb-3">Settings</h3>
                     <div className="bg-zinc-900 rounded-xl border border-zinc-800 p-4 flex flex-col gap-5">
                         <div className="flex items-center justify-between">
-                            <div className="flex flex-col">
-                                <span className="text-sm font-medium text-cyan-400">Streaming mode</span>
-                                <span className="text-[11px] text-zinc-500 mt-0.5">Chunks files instead of loading them whole</span>
-                            </div>
-                            <input type="checkbox" checked={lowRamMode} onChange={() => setLowRamMode(!lowRamMode)} className="w-5 h-5 accent-cyan-500" />
-                        </div>
-                        <div className="h-px bg-zinc-800 w-full" />
-                        <div className="flex items-center justify-between">
                             <span className="text-sm font-medium text-zinc-300">Clear session on exit</span>
                             <input type="checkbox" checked={autoNuke} onChange={() => setAutoNuke(!autoNuke)} className="w-5 h-5 accent-rose-600" />
                         </div>
@@ -324,6 +381,49 @@ export function SovereignBrowser({ onNavigate }) {
                                 </div>
                             )}
                         </div>
+                    </div>
+
+                    {/* AD BLOCKER */}
+                    <div className="bg-zinc-900 rounded-xl border border-zinc-800 p-4 flex flex-col gap-3 mt-4">
+                        <div className="flex items-center justify-between">
+                            <div className="flex flex-col">
+                                <span className="text-sm font-medium text-emerald-400">Ad blocker</span>
+                                <span className="text-[11px] text-zinc-500 mt-0.5">
+                                    {adBlockEnabled
+                                        ? `Blocked ${blockedCount} request${blockedCount === 1 ? '' : 's'}`
+                                        : 'Disabled'}
+                                </span>
+                            </div>
+                            <input
+                                type="checkbox"
+                                checked={adBlockEnabled}
+                                onChange={() => setAdBlockEnabled(!adBlockEnabled)}
+                                className="w-5 h-5 accent-emerald-500"
+                            />
+                        </div>
+                        {adBlockEnabled && activeHost && (
+                            <button
+                                onClick={toggleAllowCurrentSite}
+                                className="sov-btn sov-btn-secondary sov-btn-sm w-full"
+                            >
+                                {adBlockAllowHosts.includes(activeHost)
+                                    ? `✓ Ads allowed here (${activeHost})`
+                                    : `Disable blocking on ${activeHost}`}
+                            </button>
+                        )}
+                        {adBlockAllowHosts.length > 0 && (
+                            <div className="flex flex-wrap gap-1.5 pt-1">
+                                {adBlockAllowHosts.map(h => (
+                                    <button
+                                        key={h}
+                                        onClick={() => setAdBlockAllowHosts(prev => prev.filter(x => x !== h))}
+                                        className="text-[10px] font-mono bg-black border border-zinc-700 text-zinc-400 px-2 py-1 rounded-full active:scale-95"
+                                    >
+                                        {h} ✕
+                                    </button>
+                                ))}
+                            </div>
+                        )}
                     </div>
                 </div>
             )}
