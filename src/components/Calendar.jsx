@@ -98,16 +98,16 @@ export function Calendar({ onNavigate }) {
   return (
     <div className="p-4 space-y-6 max-w-md mx-auto pb-32 select-none font-sans text-white animate-fadeIn">
       <div className="border-b border-zinc-900 pb-3 pt-2">
-        <h2 className="text-2xl font-black text-white flex items-center gap-3">
-          <span className="text-3xl">📅</span> Sovereign Calendar
+        <h2 className="text-xl font-semibold text-white flex items-center gap-3">
+          <span className="text-3xl">📅</span> Calendar
         </h2>
-        <p className="text-xs text-zinc-400 mt-2">Local scheduling and native offline OS alarms.</p>
+        <p className="text-xs text-zinc-400 mt-1">Schedule events and set alarms.</p>
       </div>
 
       <div className="bg-zinc-900/50 border border-zinc-800 p-5 rounded-3xl shadow-xl">
         <div className="flex justify-between items-center mb-4">
           <button onClick={handlePrevMonth} className="sov-icon-btn">◀</button>
-          <span className="text-sm font-black tracking-widest uppercase">{monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}</span>
+          <span className="text-sm font-semibold">{monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}</span>
           <button onClick={handleNextMonth} className="sov-icon-btn">▶</button>
         </div>
         
@@ -122,56 +122,56 @@ export function Calendar({ onNavigate }) {
       </div>
 
       <div className="bg-zinc-900/80 border border-zinc-800 p-5 rounded-3xl space-y-4 shadow-lg">
-        <h3 className="text-[10px] font-bold text-cyan-400 uppercase tracking-widest mb-4">Set Native OS Alarm</h3>
+        <h3 className="text-sm font-semibold text-cyan-400 mb-1">Set an alarm</h3>
         
         <div className="space-y-3">
           <div>
-            <label className="text-[9px] font-bold text-zinc-500 uppercase tracking-widest pl-1 block mb-1">Target Date</label>
+            <label className="text-xs font-medium text-zinc-400 pl-1 block mb-1">Date</label>
             <div className="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-xs font-mono text-zinc-300">{selectedDate.toLocaleDateString()}</div>
           </div>
           
           <div>
-            <label className="text-[9px] font-bold text-zinc-500 uppercase tracking-widest pl-1 block mb-1">Target Time (24H)</label>
+            <label className="text-xs font-medium text-zinc-400 pl-1 block mb-1">Time (24-hour)</label>
             <input type="time" value={alarmTime} onChange={e => setAlarmTime(e.target.value)} className="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-xs font-mono text-white focus:outline-none focus:border-cyan-500" />
           </div>
 
           <div>
-            <label className="text-[9px] font-bold text-zinc-500 uppercase tracking-widest pl-1 block mb-1">Recurrence Schedule</label>
-            <select value={recurrence} onChange={e => setRecurrence(e.target.value)} className="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-xs font-bold text-white focus:outline-none focus:border-cyan-500 appearance-none">
+            <label className="text-xs font-medium text-zinc-400 pl-1 block mb-1">Repeat</label>
+            <select value={recurrence} onChange={e => setRecurrence(e.target.value)} className="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-xs font-semibold text-white focus:outline-none focus:border-cyan-500 appearance-none">
               <option>None (One-time)</option>
               <option>Daily</option>
               <option>Weekly</option>
               <option>Monthly</option>
               <option>Yearly</option>
             </select>
-            <p className="text-[8px] text-zinc-500 mt-2 px-1">
-              Note: Android OS intents do not natively support Monthly or Yearly injection. These will be tracked in your active Agenda below but injected as a one-time alarm for the selected date.
+            <p className="text-[11px] text-zinc-500 mt-2 px-1 leading-relaxed">
+              Android only supports one-shot alarms. Monthly and yearly entries stay in your list here but only fire once.
             </p>
           </div>
 
           <div>
-            <label className="text-[9px] font-bold text-zinc-500 uppercase tracking-widest pl-1 block mb-1">Alarm Label</label>
-            <input type="text" value={alarmLabel} onChange={e => setAlarmLabel(e.target.value)} placeholder="e.g., Begin Shift" className="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-xs font-mono text-white focus:outline-none focus:border-cyan-500" />
+            <label className="text-xs font-medium text-zinc-400 pl-1 block mb-1">Label</label>
+            <input type="text" value={alarmLabel} onChange={e => setAlarmLabel(e.target.value)} placeholder="e.g. Begin shift" className="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-xs font-mono text-white focus:outline-none focus:border-cyan-500" />
           </div>
         </div>
 
         <button onClick={handleSetAlarm} className="sov-btn sov-btn-primary sov-btn-block sov-btn-lg mt-4">
-          + Lock In Schedule
+          Save alarm
         </button>
       </div>
 
       <div className="bg-zinc-900/50 border border-zinc-800 p-5 rounded-3xl shadow-lg">
-        <h3 className="text-[10px] font-bold text-cyan-400 uppercase tracking-widest mb-4">Active Agenda</h3>
+        <h3 className="text-sm font-semibold text-cyan-400 mb-3">Upcoming</h3>
         
         {agenda.length === 0 ? (
-          <div className="text-center text-zinc-600 font-mono text-xs py-4">No schedules active.</div>
+          <div className="text-center text-zinc-500 text-xs py-4">No alarms set yet.</div>
         ) : (
           <div className="space-y-2">
             {agenda.map(item => (
               <div key={item.id} className="bg-black border border-zinc-800 p-3 rounded-xl flex justify-between items-center">
                 <div className="flex flex-col">
-                  <span className="text-xs font-bold text-white">{item.label}</span>
-                  <span className="text-[9px] font-mono text-zinc-500">{item.date} • {item.time} ({item.recurrence})</span>
+                  <span className="text-xs font-semibold text-white">{item.label}</span>
+                  <span className="text-[11px] font-mono text-zinc-500">{item.date} · {item.time} ({item.recurrence})</span>
                 </div>
                 <button onClick={() => deleteAgendaItem(item.id)} className="sov-icon-btn bg-red-950/40 text-red-400 border-red-900/50">✕</button>
               </div>

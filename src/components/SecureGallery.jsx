@@ -494,19 +494,19 @@ export function SecureGallery({ onNavigate }) {
       {isImporting && (
         <div className="fixed inset-0 z-[9999] bg-black/90 backdrop-blur-xl flex flex-col items-center justify-center">
           <div className="w-14 h-14 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin mb-4" />
-          <h2 className="text-cyan-400 font-black tracking-widest uppercase text-base animate-pulse">Ingesting Payloads</h2>
-          <p className="text-zinc-400 font-mono text-[10px] mt-1">Encrypting media into AES-256 Vault...</p>
+          <h2 className="text-cyan-400 text-base font-semibold animate-pulse">Encrypting…</h2>
+          <p className="text-zinc-400 text-xs mt-1">Adding files to your vault</p>
         </div>
       )}
 
       {/* Header */}
       <div className="border-b border-zinc-900 pb-3 pt-1 flex justify-between items-end gap-2">
         <div>
-          <h2 className="text-xl font-black flex items-center gap-2">
-            <span className="text-cyan-400">🖼️</span> Secure Gallery
+          <h2 className="text-xl font-semibold flex items-center gap-2">
+            <span className="text-cyan-400">🖼️</span> Gallery
           </h2>
-          <p className="text-[10px] text-zinc-400 font-mono mt-0.5">
-            {isScanning ? 'Running sector scan...' : `Showing ${pagedMedia.length} of ${displayedMedia.length} assets`}
+          <p className="text-[11px] text-zinc-400 mt-0.5">
+            {isScanning ? 'Scanning storage…' : `Showing ${pagedMedia.length} of ${displayedMedia.length}`}
           </p>
         </div>
 
@@ -552,7 +552,7 @@ export function SecureGallery({ onNavigate }) {
         <select
           value={sortBy}
           onChange={e => setSortBy(e.target.value)}
-          className="bg-zinc-900 border border-zinc-800 rounded-xl px-2.5 py-1.5 text-[10px] font-bold uppercase text-zinc-300 outline-none"
+          className="bg-zinc-900 border border-zinc-800 rounded-xl px-2.5 py-1.5 text-[11px] font-medium text-zinc-300 outline-none"
         >
           <option value="NEWEST">Newest</option>
           <option value="OLDEST">Oldest</option>
@@ -562,13 +562,13 @@ export function SecureGallery({ onNavigate }) {
 
       {selectMode && (
         <div className="bg-zinc-900 border border-amber-500/40 rounded-xl p-2.5 flex justify-between items-center">
-          <span className="text-xs font-mono text-amber-300">{selectedPaths.length} selected</span>
+          <span className="text-xs text-amber-300">{selectedPaths.length} selected</span>
           <button
             onClick={() => handleDeleteFiles(displayedMedia.filter(f => selectedPaths.includes(f.path)))}
             disabled={!selectedPaths.length}
             className="sov-btn sov-btn-danger sov-btn-sm"
           >
-            🗑️ Delete Selected
+            🗑️ Delete
           </button>
         </div>
       )}
@@ -642,7 +642,7 @@ export function SecureGallery({ onNavigate }) {
               onClick={() => setVisibleLimit(l => l + 24)}
               className="sov-btn sov-btn-secondary sov-btn-block"
             >
-              Load More ({displayedMedia.length - visibleLimit} remaining)
+              Load more ({displayedMedia.length - visibleLimit} more)
             </button>
           )}
         </>
@@ -656,14 +656,14 @@ export function SecureGallery({ onNavigate }) {
               <div className="flex flex-col min-w-0 flex-1">
                 <span className="text-xs font-mono text-zinc-200 truncate">{currentFile.name}</span>
                 <span className="text-[10px] font-bold text-cyan-400 uppercase">
-                  {currentFile.folder || 'VAULT'} • {selectedIndex + 1} / {displayedMedia.length}
+                  {currentFile.folder || 'Vault'} · {selectedIndex + 1} / {displayedMedia.length}
                 </span>
               </div>
               <button
                 onClick={() => { setIsSlideshow(false); setSelectedIndex(null); }}
                 className="sov-btn sov-btn-danger sov-btn-sm shrink-0"
               >
-                ✕ EXIT
+                ✕ Close
               </button>
             </div>
 
@@ -689,7 +689,7 @@ export function SecureGallery({ onNavigate }) {
                     isRandom ? 'bg-purple-600/30 border-purple-400 text-purple-300' : 'bg-zinc-900 border-zinc-800 text-zinc-400'
                   }`}
                 >
-                  🔀 {isRandom ? 'Random ON' : 'Random'}
+                  🔀 {isRandom ? 'Random on' : 'Random'}
                 </button>
               </div>
 
@@ -723,7 +723,7 @@ export function SecureGallery({ onNavigate }) {
 
             {showInspector && (
               <div className="absolute top-3 left-3 right-3 bg-zinc-950/95 border border-cyan-500/40 rounded-xl p-3 z-30 font-mono text-[10px] space-y-1">
-                <div className="text-cyan-400 font-bold uppercase">Asset Info</div>
+                <div className="text-cyan-400 font-semibold">File info</div>
                 <div>Name: {currentFile.name}</div>
                 <div className="break-all">Path: {currentFile.path}</div>
               </div>
@@ -735,7 +735,7 @@ export function SecureGallery({ onNavigate }) {
               onClick={() => openNativeEditor(currentFile)}
               className="sov-btn sov-btn-primary"
             >
-              ✎ Edit Image
+              ✎ Edit
             </button>
             <div className="w-14" />
             <button
@@ -752,8 +752,8 @@ export function SecureGallery({ onNavigate }) {
       {editingFile && (
         <div className="fixed inset-0 bg-black/95 z-[120] flex flex-col p-3 animate-fadeIn">
           <div className="flex justify-between items-center pb-2 border-b border-zinc-800">
-            <span className="text-xs font-black uppercase text-cyan-400">✎ Sovereign Editor</span>
-            <button onClick={() => setEditingFile(null)} className="px-3 py-1 bg-zinc-900 border border-zinc-700 rounded-lg text-xs font-bold text-zinc-300">✕ Cancel</button>
+            <span className="text-sm font-semibold text-cyan-400">✎ Editor</span>
+            <button onClick={() => setEditingFile(null)} className="px-3 py-1 bg-zinc-900 border border-zinc-700 rounded-full text-xs font-semibold text-zinc-300">Cancel</button>
           </div>
 
           <div className="flex-1 flex items-center justify-center overflow-hidden my-2 bg-zinc-950 rounded-xl border border-zinc-900">
@@ -793,9 +793,9 @@ export function SecureGallery({ onNavigate }) {
             </div>
 
             <div className="flex gap-2 pt-1 pb-4">
-              <button onClick={() => saveEditedMedia(false)} className="flex-1 py-2 bg-cyan-500 text-black font-black uppercase rounded-xl text-xs">💾 Save New .AES</button>
+              <button onClick={() => saveEditedMedia(false)} className="flex-1 py-2 bg-cyan-500 text-black font-semibold rounded-xl text-xs">💾 Save</button>
               {editingFile.path.endsWith('.aes') && (
-                <button onClick={() => saveEditedMedia(true)} className="flex-1 py-2 bg-amber-500/20 border border-amber-500 text-amber-300 font-black uppercase rounded-xl text-xs">⚡ Overwrite</button>
+                <button onClick={() => saveEditedMedia(true)} className="flex-1 py-2 bg-amber-500/20 border border-amber-500 text-amber-300 font-semibold rounded-xl text-xs">⚡ Overwrite</button>
               )}
             </div>
           </div>

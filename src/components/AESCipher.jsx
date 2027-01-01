@@ -39,7 +39,7 @@ export function AESCipher({ onNavigate, navigateTo }) {
         localStorage.setItem("sovereign_pgp_priv", newPriv);
         setPubKey(newPub);
         setPrivKey(newPriv);
-        showStatus("KEYPAIR SAVED TO PERSISTENT STORAGE");
+        showStatus("Keypair saved");
     };
 
     const handleClearKeyring = () => {
@@ -48,7 +48,7 @@ export function AESCipher({ onNavigate, navigateTo }) {
         setPubKey("");
         setPrivKey("");
         setDecryptPrivKey("");
-        showStatus("LOCAL KEYRING CLEARED");
+        showStatus("Local keyring cleared");
     };
 
     const generatePgpKeypair = async () => {
@@ -84,7 +84,7 @@ export function AESCipher({ onNavigate, navigateTo }) {
                 encryptionKeys: publicKey
             });
             setPgpOutput(encrypted);
-            showStatus("PAYLOAD ENCRYPTED");
+            showStatus("Encrypted");
         } catch (e) {
             setPgpError("PGP Encryption Error: " + e.message);
         }
@@ -112,7 +112,7 @@ export function AESCipher({ onNavigate, navigateTo }) {
                 decryptionKeys: privateKeyObj
             });
             setPgpOutput(decrypted);
-            showStatus("MESSAGE DECRYPTED");
+            showStatus("Decrypted");
         } catch (e) {
             setPgpError("PGP Decryption Error: " + e.message + " (Check private key or passphrase)");
         }
@@ -138,7 +138,7 @@ export function AESCipher({ onNavigate, navigateTo }) {
                 const base64 = btoa(String.fromCharCode(...combined));
                 
                 setAesOutput('AES-GCM-LOCKED[' + base64 + ']');
-                showStatus('AES PAYLOAD LOCKED');
+                showStatus('Locked');
             } else {
                 const raw = aesText.replace('AES-GCM-LOCKED[', '').replace(']', '');
                 const combined = new Uint8Array(atob(raw).split('').map(c => c.charCodeAt(0)));
@@ -149,7 +149,7 @@ export function AESCipher({ onNavigate, navigateTo }) {
                 
                 const decrypted = await window.crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, cryptoKey, data);
                 setAesOutput(new TextDecoder().decode(decrypted));
-                showStatus('AES PAYLOAD UNLOCKED');
+                showStatus('Unlocked');
             }
         } catch (e) {
             setAesOutput('Decryption failed. Invalid secret passphrase or corrupted payload.');
@@ -158,7 +158,7 @@ export function AESCipher({ onNavigate, navigateTo }) {
 
     const copyToClipboard = (text, label) => {
         navigator.clipboard.writeText(text);
-        showStatus(label + " COPIED");
+        showStatus(label.toLowerCase() + " copied");
     };
 
     return (
@@ -167,10 +167,10 @@ export function AESCipher({ onNavigate, navigateTo }) {
             {/* Header */}
             <div className="flex justify-between items-center mb-6 border-b border-zinc-800 pb-4">
                 <div>
-                    <h1 className="text-xl font-bold text-white tracking-wide flex items-center gap-2">
-                        <span className="text-red-500">🛡️</span> Cryptographic Engine
+                    <h1 className="text-xl font-semibold text-white flex items-center gap-2">
+                        <span className="text-red-500">🛡️</span> Cipher Tools
                     </h1>
-                    <p className="text-xs text-zinc-500 font-mono mt-0.5">AES-256 GCM & OpenPGP Asymmetric Security</p>
+                    <p className="text-xs text-zinc-500 mt-0.5">Encrypt and decrypt text offline</p>
                 </div>
                 <button onClick={() => navHandler("home")} className="sov-btn sov-btn-secondary sov-btn-sm">Exit</button>
             </div>
@@ -219,21 +219,21 @@ export function AESCipher({ onNavigate, navigateTo }) {
                     {/* TAB: MY KEYS */}
                     {pgpMode === "Keys" && (
                         <div className="space-y-4 bg-zinc-950 p-5 rounded-2xl border border-zinc-800">
-                            <div className="flex justify-between items-center">
-                                <h3 className="text-xs font-black uppercase tracking-widest text-cyan-400">Local PGP Keyring</h3>
+                            <div className="flex justify-between items-center gap-2">
+                                <h3 className="text-sm font-semibold text-cyan-400">Local PGP keyring</h3>
                                 <button
                                     onClick={generatePgpKeypair}
                                     disabled={isGenerating}
                                     className="sov-btn sov-btn-primary sov-btn-sm"
                                 >
-                                    {isGenerating ? "Generating..." : "⚡ Generate Pair"}
+                                    {isGenerating ? "Generating…" : "Generate"}
                                 </button>
                             </div>
 
                             <div>
                                 <div className="flex justify-between items-center mb-1">
-                                    <label className="text-[10px] font-mono uppercase text-zinc-400">Public Key Block (Shareable)</label>
-                                    {pubKey && <button onClick={() => copyToClipboard(pubKey, "PUBLIC KEY")} className="text-[10px] text-cyan-400 font-bold uppercase hover:underline">Copy Public</button>}
+                                    <label className="text-xs font-medium text-zinc-400">Public key (shareable)</label>
+                                    {pubKey && <button onClick={() => copyToClipboard(pubKey, "PUBLIC KEY")} className="text-xs text-cyan-400 font-semibold hover:underline">Copy</button>}
                                 </div>
                                 <textarea
                                     value={pubKey}
@@ -245,8 +245,8 @@ export function AESCipher({ onNavigate, navigateTo }) {
 
                             <div>
                                 <div className="flex justify-between items-center mb-1">
-                                    <label className="text-[10px] font-mono uppercase text-red-400">Private Key Block (Keep Secret)</label>
-                                    {privKey && <button onClick={() => copyToClipboard(privKey, "PRIVATE KEY")} className="text-[10px] text-red-400 font-bold uppercase hover:underline">Copy Private</button>}
+                                    <label className="text-xs font-medium text-red-400">Private key (keep secret)</label>
+                                    {privKey && <button onClick={() => copyToClipboard(privKey, "PRIVATE KEY")} className="text-xs text-red-400 font-semibold hover:underline">Copy</button>}
                                 </div>
                                 <textarea
                                     value={privKey}
@@ -261,7 +261,7 @@ export function AESCipher({ onNavigate, navigateTo }) {
                                     onClick={() => handleSaveKeyring(pubKey, privKey)}
                                     className="sov-btn sov-btn-primary flex-1"
                                 >
-                                    Save Keys to Storage
+                                    Save keys
                                 </button>
                                 <button
                                     onClick={handleClearKeyring}
@@ -277,20 +277,20 @@ export function AESCipher({ onNavigate, navigateTo }) {
                     {pgpMode === "Encrypt" && (
                         <div className="space-y-4 bg-zinc-950 p-5 rounded-2xl border border-zinc-800">
                             <div>
-                                <label className="text-[10px] font-mono uppercase text-zinc-400 block mb-1">Recipient's Public Key Block</label>
+                                <label className="text-xs font-medium text-zinc-400 block mb-1">Recipient's public key</label>
                                 <textarea
                                     value={recipientKey}
                                     onChange={(e) => setRecipientKey(e.target.value)}
-                                    placeholder="Paste recipient's -----BEGIN PGP PUBLIC KEY BLOCK-----"
+                                    placeholder="Paste the recipient's public key block"
                                     className="w-full h-28 bg-black border border-zinc-800 rounded-xl p-3 font-mono text-xs text-zinc-300 focus:outline-none focus:border-cyan-500"
                                 />
                             </div>
                             <div>
-                                <label className="text-[10px] font-mono uppercase text-zinc-400 block mb-1">Plaintext Message</label>
+                                <label className="text-xs font-medium text-zinc-400 block mb-1">Message</label>
                                 <textarea
                                     value={pgpText}
                                     onChange={(e) => setPgpText(e.target.value)}
-                                    placeholder="Type sensitive message..."
+                                    placeholder="Type the message to encrypt"
                                     className="w-full h-28 bg-black border border-zinc-800 rounded-xl p-3 font-mono text-xs text-zinc-300 focus:outline-none focus:border-cyan-500"
                                 />
                             </div>
@@ -298,7 +298,7 @@ export function AESCipher({ onNavigate, navigateTo }) {
                                 onClick={handlePgpEncrypt}
                                 className="sov-btn sov-btn-primary sov-btn-block sov-btn-lg"
                             >
-                                🔒 Generate PGP Payload
+                                Encrypt
                             </button>
                         </div>
                     )}
@@ -307,18 +307,18 @@ export function AESCipher({ onNavigate, navigateTo }) {
                     {pgpMode === "Decrypt" && (
                         <div className="space-y-4 bg-zinc-950 p-5 rounded-2xl border border-zinc-800">
                             <div>
-                                <label className="text-[10px] font-mono uppercase text-zinc-400 block mb-1">Incoming Encrypted Message Block</label>
+                                <label className="text-xs font-medium text-zinc-400 block mb-1">Encrypted message</label>
                                 <textarea
                                     value={pgpText}
                                     onChange={(e) => setPgpText(e.target.value)}
-                                    placeholder="Paste incoming -----BEGIN PGP MESSAGE----- block..."
+                                    placeholder="Paste the encrypted PGP message"
                                     className="w-full h-28 bg-black border border-zinc-800 rounded-xl p-3 font-mono text-xs text-zinc-300 focus:outline-none focus:border-cyan-500"
                                 />
                             </div>
                             <div>
                                 <div className="flex justify-between items-center mb-1">
-                                    <label className="text-[10px] font-mono uppercase text-zinc-400">Private Key Block</label>
-                                    {privKey && <span className="text-[9px] bg-emerald-950 text-emerald-400 border border-emerald-500 px-2 py-0.5 rounded font-mono">KEYRING LOADED</span>}
+                                    <label className="text-xs font-medium text-zinc-400">Private key</label>
+                                    {privKey && <span className="text-[10px] bg-emerald-950 text-emerald-400 border border-emerald-500 px-2 py-0.5 rounded-full font-medium">Loaded</span>}
                                 </div>
                                 <textarea
                                     value={decryptPrivKey}
@@ -328,12 +328,12 @@ export function AESCipher({ onNavigate, navigateTo }) {
                                 />
                             </div>
                             <div>
-                                <label className="text-[10px] font-mono uppercase text-zinc-400 block mb-1">Key Passphrase (Optional)</label>
+                                <label className="text-xs font-medium text-zinc-400 block mb-1">Passphrase (optional)</label>
                                 <input
                                     type="password"
                                     value={passphrase}
                                     onChange={(e) => setPassphrase(e.target.value)}
-                                    placeholder="Enter private key passphrase if locked..."
+                                    placeholder="Only if the private key is locked"
                                     className="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 font-mono text-xs text-zinc-300 focus:outline-none focus:border-cyan-500"
                                 />
                             </div>
@@ -341,7 +341,7 @@ export function AESCipher({ onNavigate, navigateTo }) {
                                 onClick={handlePgpDecrypt}
                                 className="sov-btn sov-btn-primary sov-btn-block sov-btn-lg"
                             >
-                                🔓 Decrypt Message
+                                Decrypt
                             </button>
                         </div>
                     )}
@@ -349,13 +349,13 @@ export function AESCipher({ onNavigate, navigateTo }) {
                     {/* PGP OUTPUT DISPLAY */}
                     {pgpOutput && (
                         <div className="bg-zinc-950 border-2 border-emerald-500/80 rounded-2xl p-5 shadow-[0_0_25px_rgba(16,185,129,0.2)]">
-                            <div className="flex justify-between items-center mb-2">
-                                <span className="text-[10px] font-black text-emerald-400 tracking-widest uppercase">PGP Output Payload</span>
+                            <div className="flex justify-between items-center gap-2 mb-2">
+                                <span className="text-sm font-semibold text-emerald-400">Result</span>
                                 <button
                                     onClick={() => copyToClipboard(pgpOutput, "PAYLOAD")}
                                     className="sov-btn sov-btn-primary sov-btn-sm"
                                 >
-                                    Copy Output
+                                    Copy
                                 </button>
                             </div>
                             <textarea
@@ -383,21 +383,21 @@ export function AESCipher({ onNavigate, navigateTo }) {
                         ))}
                     </div>
                     <div>
-                        <label className="text-[10px] font-mono uppercase text-zinc-400 block mb-1">Secret Passphrase</label>
+                        <label className="text-xs font-medium text-zinc-400 block mb-1">Passphrase</label>
                         <input
                             type="password"
                             value={aesKey}
                             onChange={(e) => setAesKey(e.target.value)}
-                            placeholder="Enter shared symmetric secret..."
+                            placeholder="Shared secret"
                             className="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 font-mono text-xs text-zinc-300 focus:outline-none focus:border-cyan-500"
                         />
                     </div>
                     <div>
-                        <label className="text-[10px] font-mono uppercase text-zinc-400 block mb-1">{aesMode === "Encrypt" ? "Plaintext Message" : "Locked Ciphertext"}</label>
+                        <label className="text-xs font-medium text-zinc-400 block mb-1">{aesMode === "Encrypt" ? "Message" : "Ciphertext"}</label>
                         <textarea
                             value={aesText}
                             onChange={(e) => setAesText(e.target.value)}
-                            placeholder={aesMode === "Encrypt" ? "Enter plaintext message..." : "Paste AES-GCM-LOCKED[...] payload"}
+                            placeholder={aesMode === "Encrypt" ? "Type the message to encrypt" : "Paste the AES-GCM-LOCKED[...] payload"}
                             className="w-full h-32 bg-black border border-zinc-800 rounded-xl p-3 font-mono text-xs text-zinc-300 focus:outline-none focus:border-cyan-500"
                         />
                     </div>
@@ -405,14 +405,14 @@ export function AESCipher({ onNavigate, navigateTo }) {
                         onClick={handleAesProcess}
                         className="sov-btn sov-btn-primary sov-btn-block sov-btn-lg"
                     >
-                        {aesMode === "Encrypt" ? "🔒 Lock Payload" : "🔓 Unlock Payload"}
+                        {aesMode === "Encrypt" ? "Encrypt" : "Decrypt"}
                     </button>
 
                     {aesOutput && (
                         <div className="mt-4 bg-black border border-zinc-800 rounded-xl p-4">
-                            <div className="flex justify-between items-center mb-2">
-                                <span className="text-[10px] font-mono text-zinc-400 uppercase">AES Result</span>
-                                <button onClick={() => copyToClipboard(aesOutput, "AES RESULT")} className="text-[10px] text-cyan-400 font-bold uppercase hover:underline">Copy</button>
+                            <div className="flex justify-between items-center gap-2 mb-2">
+                                <span className="text-sm font-medium text-zinc-300">Result</span>
+                                <button onClick={() => copyToClipboard(aesOutput, "AES RESULT")} className="text-xs text-cyan-400 font-semibold hover:underline">Copy</button>
                             </div>
                             <div className="font-mono text-xs text-zinc-200 break-all select-all">{aesOutput}</div>
                         </div>

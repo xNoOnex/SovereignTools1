@@ -10,7 +10,16 @@ export function DataUtils({ onNavigate }) {
   const [selectedFile, setSelectedFile] = useState(null);
   const [isProcessing, setIsProcessing] = useState(false);
 
-  const tabs = ['SHA-256', 'BASE64 ENC', 'BASE64 DEC', 'HEX ENC', 'HEX DEC', 'UUID', 'FILE ENC', 'FILE DEC'];
+  const tabs = [
+    { id: 'SHA-256', label: 'SHA-256' },
+    { id: 'BASE64 ENC', label: 'Base64 encode' },
+    { id: 'BASE64 DEC', label: 'Base64 decode' },
+    { id: 'HEX ENC', label: 'Hex encode' },
+    { id: 'HEX DEC', label: 'Hex decode' },
+    { id: 'UUID', label: 'UUID' },
+    { id: 'FILE ENC', label: 'Encrypt file' },
+    { id: 'FILE DEC', label: 'Decrypt file' },
+  ];
 
   const handleTabChange = (tab) => {
     setActiveTab(tab);
@@ -49,7 +58,7 @@ export function DataUtils({ onNavigate }) {
       }
       setOutputText(result);
     } catch (e) {
-      setOutputText('ERROR: Invalid input or encoding format.');
+      setOutputText('Invalid input for this operation.');
     }
   };
 
@@ -86,7 +95,7 @@ export function DataUtils({ onNavigate }) {
           encoding: Encoding.UTF8
         });
 
-        setOutputText(`✅ SUCCESS: File encrypted.\n\nSaved to your device's Documents folder as:\n${outName}\n\nYou can now safely delete the original unencrypted file from your device.`);
+        setOutputText(`✅ Encrypted.\n\nSaved to Documents as ${outName}.\n\nYou can delete the original now.`);
       } 
       
       else if (activeTab === 'FILE DEC') {
@@ -125,11 +134,11 @@ export function DataUtils({ onNavigate }) {
           directory: Directory.Documents
         });
 
-        setOutputText(`✅ SUCCESS: File decrypted.\n\nRestored to your device's Documents folder as:\n${outName}`);
+        setOutputText(`✅ Decrypted.\n\nSaved to Documents as ${outName}.`);
       }
     } catch (e) {
       console.error(e);
-      setOutputText(`❌ ERROR: ${e.message || "Cryptographic operation failed."}`);
+      setOutputText(`❌ ${e.message || "Something went wrong."}`);
     } finally {
       setIsProcessing(false);
     }
@@ -141,10 +150,10 @@ export function DataUtils({ onNavigate }) {
       {/* Header */}
       <div className="flex justify-between items-center mb-6 border-b border-zinc-900 pb-4 pt-2">
         <div>
-          <h1 className="text-xl font-bold tracking-wide flex items-center gap-2">
+          <h1 className="text-xl font-semibold flex items-center gap-2">
             <span className="text-red-500 text-2xl">🧰</span> Data Utilities
           </h1>
-          <p className="text-xs text-zinc-500 font-mono mt-0.5">Offline Hash & Encoding Engine</p>
+          <p className="text-xs text-zinc-500 mt-0.5">Hash, encode, and decode offline</p>
         </div>
         <button onClick={() => onNavigate('home')} className="sov-btn sov-btn-secondary sov-btn-sm">
           Exit
@@ -155,11 +164,11 @@ export function DataUtils({ onNavigate }) {
       <div className="flex gap-2 overflow-x-auto no-scrollbar pb-4 mb-2">
         {tabs.map(tab => (
           <button
-            key={tab}
-            onClick={() => handleTabChange(tab)}
-            className={`sov-chip ${activeTab === tab ? 'sov-chip-active' : ''}`}
+            key={tab.id}
+            onClick={() => handleTabChange(tab.id)}
+            className={`sov-chip ${activeTab === tab.id ? 'sov-chip-active' : ''}`}
           >
-            {tab}
+            {tab.label}
           </button>
         ))}
       </div>
@@ -170,9 +179,9 @@ export function DataUtils({ onNavigate }) {
         {/* TEXT INPUT MODES */}
         {!['FILE ENC', 'FILE DEC'].includes(activeTab) && (
           <div className="space-y-2">
-            <label className="text-[10px] font-bold text-zinc-500 tracking-widest uppercase ml-1">Raw Payload</label>
+            <label className="text-xs font-medium text-zinc-400 ml-1">Input</label>
             <textarea 
-              placeholder={activeTab === 'UUID' ? "No input required. Tap execute." : "Enter string to process..."}
+              placeholder={activeTab === 'UUID' ? "Nothing to type — just run it." : "Enter the text to process"}
               disabled={activeTab === 'UUID'}
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
@@ -185,23 +194,23 @@ export function DataUtils({ onNavigate }) {
         {['FILE ENC', 'FILE DEC'].includes(activeTab) && (
           <div className="space-y-4 bg-zinc-950 p-5 rounded-3xl border border-zinc-800 shadow-xl">
             <div className="space-y-2">
-              <label className="text-[10px] font-bold text-cyan-500 tracking-widest uppercase ml-1">1. Select Payload</label>
+              <label className="text-xs font-medium text-cyan-400 ml-1">1. Choose a file</label>
               <input 
                 type="file" 
                 onChange={(e) => setSelectedFile(e.target.files[0])}
-                className="w-full text-xs text-zinc-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-zinc-800 file:text-white hover:file:bg-zinc-700 cursor-pointer"
+                className="w-full text-xs text-zinc-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-zinc-800 file:text-white hover:file:bg-zinc-700 cursor-pointer"
               />
-              {selectedFile && <p className="text-[10px] text-zinc-500 font-mono pl-1">Target: {selectedFile.name}</p>}
+              {selectedFile && <p className="text-[11px] text-zinc-500 font-mono pl-1 break-all">{selectedFile.name}</p>}
             </div>
 
             <div className="space-y-2 pt-2 border-t border-zinc-900">
-              <label className="text-[10px] font-bold text-amber-500 tracking-widest uppercase ml-1">2. AES-256 Passphrase</label>
+              <label className="text-xs font-medium text-amber-400 ml-1">2. Passphrase</label>
               <input 
                 type="password"
-                placeholder="Enter encryption key..."
+                placeholder="Choose a passphrase"
                 value={passphrase}
                 onChange={(e) => setPassphrase(e.target.value)}
-                className="w-full bg-black border border-zinc-700 rounded-xl p-3 text-sm font-mono text-amber-500 focus:outline-none focus:border-amber-500 tracking-widest"
+                className="w-full bg-black border border-zinc-700 rounded-xl p-3 text-sm font-mono text-amber-400 focus:outline-none focus:border-amber-500 tracking-widest"
               />
             </div>
           </div>
@@ -214,19 +223,19 @@ export function DataUtils({ onNavigate }) {
           className={`sov-btn sov-btn-block sov-btn-lg ${isProcessing ? 'sov-btn-secondary' : 'sov-btn-primary'}`}
         >
           {isProcessing ? (
-            <><span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></span> Crunching...</>
+            <><span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></span> Working…</>
           ) : (
-            <>⚡ Execute Operation</>
+            <>Run</>
           )}
         </button>
 
         {/* Output Area */}
         <div className="space-y-2 pb-10">
-          <label className="text-[10px] font-bold text-zinc-500 tracking-widest uppercase ml-1">Generated Output</label>
+          <label className="text-xs font-medium text-zinc-400 ml-1">Output</label>
           <textarea 
             readOnly
             value={outputText}
-            placeholder="Awaiting execution..."
+            placeholder="Result will appear here"
             className="w-full h-40 bg-zinc-950 border border-zinc-800 rounded-2xl p-4 font-mono text-xs text-zinc-300 focus:outline-none focus:border-emerald-500 transition-colors resize-none shadow-inner select-all"
           />
           {outputText && !['FILE ENC', 'FILE DEC'].includes(activeTab) && (
@@ -237,7 +246,7 @@ export function DataUtils({ onNavigate }) {
               }}
               className="sov-btn sov-btn-secondary sov-btn-sm"
             >
-              📋 Copy to Clipboard
+              Copy
             </button>
           )}
         </div>

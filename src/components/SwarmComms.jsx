@@ -29,7 +29,7 @@ export function SwarmComms({ onNavigate }) {
         setDestructPin('');
         
         if (!swarmId.trim() || !passphrase) {
-            setErrorMsg("SWARM ID AND PASSPHRASE REQUIRED.");
+            setErrorMsg("Enter a name and a passphrase.");
             return;
         }
 
@@ -47,7 +47,7 @@ export function SwarmComms({ onNavigate }) {
                 setActiveSwarm({ id: swarmId.trim(), key: passphrase, messages: parsedMessages });
                 setErrorMsg("");
             } catch (err) {
-                setErrorMsg("ACCESS DENIED: INCORRECT PASSPHRASE OR CORRUPT LEDGER.");
+                setErrorMsg("Wrong passphrase, or the data is corrupted.");
             }
         } else {
             const initialData = JSON.stringify([]);
@@ -67,7 +67,7 @@ export function SwarmComms({ onNavigate }) {
             setShowDestruct(false);
             setDestructPin('');
         } else {
-            setErrorMsg("CRITICAL ERROR: INVALID DESTRUCTION PIN.");
+            setErrorMsg("Wrong PIN.");
             setShowDestruct(false);
             setDestructPin('');
         }
@@ -111,17 +111,17 @@ export function SwarmComms({ onNavigate }) {
                         </button>
                     )}
                     <div>
-                        <h2 className="text-xl font-black text-white tracking-widest uppercase flex items-center gap-2">
-                            <span>🐝</span> {activeSwarm ? activeSwarm.id : 'Swarm Comms'}
+                        <h2 className="text-xl font-semibold text-white flex items-center gap-2">
+                            <span>🐝</span> {activeSwarm ? activeSwarm.id : 'Swarm'}
                         </h2>
-                        <p className="text-orange-500 font-mono text-xs mt-1">
-                            {activeSwarm ? 'AES-256 VAULT UNLOCKED' : 'CRYPTOGRAPHIC GOSSIP PROTOCOL'}
+                        <p className="text-orange-400 text-xs mt-1">
+                            {activeSwarm ? 'Vault unlocked' : 'Offline messaging'}
                         </p>
                     </div>
                 </div>
                 {activeSwarm && (
                     <button onClick={handleLock} className="sov-btn sov-btn-danger sov-btn-sm">
-                        LOCK VAULT
+                        Lock
                     </button>
                 )}
             </div>
@@ -133,15 +133,15 @@ export function SwarmComms({ onNavigate }) {
                 {!activeSwarm && (
                     <div className="flex-1 space-y-4">
                         <div className="border border-orange-900/50 bg-orange-950/20 rounded-2xl p-4 shadow-lg shrink-0">
-                            <h3 className="text-xs font-black text-orange-400 uppercase tracking-widest mb-2 flex items-center gap-2">
-                                <span>🗝️</span> Forge or Join Swarm
+                            <h3 className="text-sm font-semibold text-orange-400 mb-2 flex items-center gap-2">
+                                <span>🗝️</span> Open or create a swarm
                             </h3>
-                            <p className="text-[11px] text-orange-200/70 mb-4 leading-relaxed font-sans">
-                                Enter a Swarm ID and Passphrase. If it exists on your local ledger, it will unlock. If not, a new cryptographic vault will be forged.
+                            <p className="text-xs text-orange-200/70 mb-4 leading-relaxed">
+                                Type a name and a passphrase. If you've used them before, this opens the existing ledger. Otherwise it starts a new one.
                             </p>
                             
                             {errorMsg && (
-                                <div className="bg-red-950/50 border border-red-900 text-red-400 p-3 rounded-lg text-[10px] font-black tracking-widest uppercase mb-4 flex flex-col gap-2">
+                                <div className="bg-red-950/50 border border-red-900 text-red-300 p-3 rounded-xl text-xs mb-4 flex flex-col gap-2">
                                     <span>⚠️ {errorMsg}</span>
                                     
                                     {!showDestruct ? (
@@ -149,13 +149,13 @@ export function SwarmComms({ onNavigate }) {
                                             onClick={() => setShowDestruct(true)} 
                                             className="sov-btn sov-btn-sm sov-btn-block mt-1 bg-red-900/60 border-red-500/50 text-red-200 hover:bg-red-500 hover:text-black"
                                         >
-                                            INITIATE LEDGER DESTRUCTION
+                                            Delete ledger
                                         </button>
                                     ) : (
                                         <div className="flex gap-2 mt-1">
                                             <input 
                                                 type="password" 
-                                                placeholder="ENTER DESTRUCT PIN"
+                                                placeholder="PIN"
                                                 value={destructPin}
                                                 onChange={(e) => setDestructPin(e.target.value)}
                                                 className="flex-1 bg-red-950 border border-red-500/50 text-red-200 p-2 rounded-lg text-center placeholder-red-900/50 focus:outline-none focus:border-red-500"
@@ -164,7 +164,7 @@ export function SwarmComms({ onNavigate }) {
                                                 onClick={executeDestruct}
                                                 className="sov-btn sov-btn-danger-solid sov-btn-sm"
                                             >
-                                                EXEC
+                                                Delete
                                             </button>
                                         </div>
                                     )}
@@ -185,22 +185,22 @@ export function SwarmComms({ onNavigate }) {
                                 onChange={(e) => setPassphrase(e.target.value)}
                                 className="w-full bg-zinc-950 border border-zinc-800 rounded-lg p-3 text-[12px] text-zinc-300 font-mono focus:outline-none focus:border-orange-500/50 mb-4"
                             />
-                            <button onClick={handleUnlock} className="sov-btn sov-btn-block sov-btn-lg bg-orange-900/60 border-orange-500/50 text-orange-400 hover:bg-orange-500 hover:text-black">
-                                UNLOCK / FORGE SWARM
+                            <button onClick={handleUnlock} className="sov-btn sov-btn-block sov-btn-lg bg-orange-900/60 border-orange-500/50 text-orange-300 hover:bg-orange-500 hover:text-black">
+                                Open swarm
                             </button>
                         </div>
 
                         {/* Disclaimers & Info */}
                         <div className="border border-zinc-800 bg-zinc-900/30 rounded-2xl p-4 mt-auto">
-                            <h3 className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-2 flex items-center gap-2">
-                                <span>ℹ️</span> MODULE INFO & DISCLAIMERS
+                            <h3 className="text-sm font-semibold text-zinc-300 mb-2 flex items-center gap-2">
+                                <span>ℹ️</span> About
                             </h3>
                             <div className="space-y-3">
-                                <p className="text-[10px] text-zinc-500 leading-relaxed font-sans">
-                                    <strong className="text-zinc-400">Asynchronous Relay:</strong> Messages are encrypted locally and held in a silent digital dead-drop on this device.
+                                <p className="text-xs text-zinc-500 leading-relaxed">
+                                    <strong className="text-zinc-400">Local first:</strong> Messages are encrypted on this device and stay on this device.
                                 </p>
-                                <p className="text-[10px] text-zinc-500 leading-relaxed font-sans">
-                                    <strong className="text-zinc-400">Zero-Knowledge:</strong> Devices act as carrier pigeons. They cannot read encrypted packets without the precise Passphrase, but will automatically route them to authorized peers.
+                                <p className="text-xs text-zinc-500 leading-relaxed">
+                                    <strong className="text-zinc-400">Passphrase-only:</strong> Without the passphrase, nobody can read what's inside.
                                 </p>
                             </div>
                         </div>
@@ -214,7 +214,7 @@ export function SwarmComms({ onNavigate }) {
                             {activeSwarm.messages.length === 0 ? (
                                 <div className="h-full flex flex-col items-center justify-center opacity-30">
                                     <span className="text-3xl mb-2">📭</span>
-                                    <p className="text-[10px] font-black tracking-widest text-white uppercase">Vault is Empty</p>
+                                    <p className="text-sm text-zinc-400">No messages yet</p>
                                 </div>
                             ) : (
                                 activeSwarm.messages.map((msg) => (

@@ -25,7 +25,7 @@ export function Support() {
 
       {/* FIAT SUPPORT */}
       <div className="bg-zinc-900/90 p-4 rounded-3xl border border-zinc-800 space-y-3 shadow-xl">
-        <h3 className="text-xs font-bold text-cyan-400 uppercase tracking-wider">Fiat & Mobile Pay</h3>
+        <h3 className="text-sm font-semibold text-cyan-400">Fiat / mobile pay</h3>
         
         <div className="flex justify-between items-center bg-black p-3 rounded-2xl border border-zinc-800">
           <div>
@@ -56,7 +56,7 @@ export function Support() {
 
       {/* CRYPTO SUPPORT */}
       <div className="bg-zinc-900/90 p-4 rounded-3xl border border-zinc-800 space-y-3 shadow-xl">
-        <h3 className="text-xs font-bold text-cyan-400 uppercase tracking-wider">Cryptocurrency (Encrypted & Sovereign)</h3>
+        <h3 className="text-sm font-semibold text-cyan-400">Crypto</h3>
 
         {/* MONERO */}
         <div className="bg-black p-3 rounded-2xl border border-zinc-800 space-y-2">
@@ -111,8 +111,8 @@ export function Support() {
     
             {/* SECURE PGP CONTACT MODULE */}
             <div className="mb-8 w-full max-w-md mx-auto">
-                <h3 className="text-emerald-500 text-[10px] font-black uppercase tracking-widest mb-3 px-2 flex items-center gap-2">
-                    <span>🛡️</span> ENCRYPTED COMMS (PGP)
+                <h3 className="text-emerald-400 text-sm font-semibold mb-3 px-2 flex items-center gap-2">
+                    <span>🛡️</span> Encrypted contact
                 </h3>
                 
                 <div className="bg-zinc-950 border border-zinc-800 rounded-2xl p-1 mb-4 shadow-[0_0_15px_rgba(0,0,0,0.5)]">
@@ -120,8 +120,8 @@ export function Support() {
                         <div className="flex items-center gap-4">
                             <span className="text-2xl">📧</span>
                             <div className="flex flex-col">
-                                <span className="text-zinc-500 text-[9px] font-bold uppercase tracking-widest">DNMX Darknet Mail</span>
-                                <span className="text-zinc-300 font-mono text-[11px] font-bold tracking-wider">xNoOnex@dnmx.cc</span>
+                                <span className="text-zinc-500 text-[11px]">Email</span>
+                                <span className="text-zinc-300 font-mono text-xs font-semibold">xNoOnex@dnmx.cc</span>
                             </div>
                         </div>
                         <button 
@@ -139,8 +139,8 @@ export function Support() {
                         <div className="flex items-center gap-4">
                             <span className="text-2xl">🔑</span>
                             <div className="flex flex-col">
-                                <span className="text-zinc-500 text-[9px] font-bold uppercase tracking-widest">ECC CURVE25519</span>
-                                <span className="text-zinc-300 font-bold text-[11px] tracking-widest">PUBLIC PGP KEY</span>
+                                <span className="text-zinc-500 text-[11px]">Curve25519</span>
+                                <span className="text-zinc-300 font-semibold text-xs">PGP public key</span>
                             </div>
                         </div>
                         <button 

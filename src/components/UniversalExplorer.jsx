@@ -107,8 +107,8 @@ export default function UniversalExplorer({ onBack }) {
         <div className="flex items-center gap-2">
           <span className="text-2xl">📁</span>
           <div>
-            <h2 className="text-xl font-bold tracking-wide">Universal Explorer</h2>
-            <p className="text-xs text-gray-400 font-mono overflow-x-auto max-w-xs sm:max-w-md">
+            <h2 className="text-xl font-semibold">File Explorer</h2>
+            <p className="text-[11px] text-zinc-400 font-mono truncate max-w-xs sm:max-w-md">
               {currentPath}
             </p>
           </div>
@@ -117,7 +117,7 @@ export default function UniversalExplorer({ onBack }) {
           onClick={onBack}
           className="sov-btn sov-btn-secondary sov-btn-sm"
         >
-          CLOSE
+          Close
         </button>
       </div>
 
@@ -127,7 +127,7 @@ export default function UniversalExplorer({ onBack }) {
           disabled={currentPath === ROOT_PATH}
           className="sov-btn sov-btn-secondary sov-btn-sm"
         >
-          ⬆️ UP
+          ⬆️ Up
         </button>
         <input
           type="text"
@@ -140,7 +140,7 @@ export default function UniversalExplorer({ onBack }) {
           onClick={() => loadDirectory(currentPath)}
           className="sov-btn sov-btn-sm bg-emerald-950/60 text-emerald-400 border-emerald-800/80"
         >
-          RESCAN
+          Rescan
         </button>
       </div>
 
@@ -193,7 +193,7 @@ export default function UniversalExplorer({ onBack }) {
                 onClick={() => openNativeExternal(selectedFile.path)}
                 className="sov-btn bg-emerald-900/80 text-emerald-200 border-emerald-600"
               >
-                🔓 OPEN IN SYSTEM APP
+                🔓 Open in another app
               </button>
             </div>
           )}
@@ -201,11 +201,11 @@ export default function UniversalExplorer({ onBack }) {
       )}
 
       {loading ? (
-        <div className="text-center py-12 text-xs font-mono text-gray-500">
-          Reading directory nodes...
+        <div className="text-center py-12 text-xs text-zinc-500">
+          Reading folder…
         </div>
       ) : filteredItems.length === 0 ? (
-        <div className="text-center py-12 text-xs font-mono text-gray-500 border border-dashed border-gray-800 rounded">
+        <div className="text-center py-12 text-xs text-zinc-500 border border-dashed border-zinc-800 rounded">
           Folder is empty or unreadable.
         </div>
       ) : (

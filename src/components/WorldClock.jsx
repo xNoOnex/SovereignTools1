@@ -109,7 +109,7 @@ export function WorldClock({ onNavigate }) {
         clearInterval(countdownRef.current);
         setTRunning(false);
         setTRemaining(0);
-        alert("⚠️ SOVEREIGN TIMER COMPLETE ⚠️");
+        alert("Timer finished");
       } else {
         setTRemaining(left);
       }
@@ -190,20 +190,25 @@ export function WorldClock({ onNavigate }) {
   return (
     <div className="p-4 space-y-6 max-w-md mx-auto pb-32 select-none font-sans text-white animate-fadeIn">
       <div className="border-b border-zinc-900 pb-3 pt-2">
-        <h2 className="text-2xl font-black text-white flex items-center gap-3">
+        <h2 className="text-xl font-semibold text-white flex items-center gap-3">
           <span className="text-3xl text-cyan-400">⏱️</span> Chronos Hub
         </h2>
-        <p className="text-xs text-zinc-400 mt-2">Unified temporal matrix and native alarm synchronization.</p>
+        <p className="text-xs text-zinc-400 mt-1">Clock, stopwatch, timer, and alarms.</p>
       </div>
 
       <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-        {['CLOCK', 'STOPWATCH', 'TIMER', 'ALARM'].map(tab => (
+        {[
+          { id: 'CLOCK', label: 'Clock' },
+          { id: 'STOPWATCH', label: 'Stopwatch' },
+          { id: 'TIMER', label: 'Timer' },
+          { id: 'ALARM', label: 'Alarm' },
+        ].map(tab => (
           <button 
-            key={tab}
-            onClick={() => setActiveTab(tab)} 
-            className={`sov-chip ${activeTab === tab ? 'sov-chip-active' : ''}`}
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)} 
+            className={`sov-chip ${activeTab === tab.id ? 'sov-chip-active' : ''}`}
           >
-            {tab}
+            {tab.label}
           </button>
         ))}
       </div>
@@ -211,8 +216,8 @@ export function WorldClock({ onNavigate }) {
       {activeTab === 'CLOCK' && (
         <div className="space-y-6 animate-fadeIn">
           <div className="bg-zinc-900/50 border border-zinc-800 p-8 rounded-3xl text-center shadow-xl relative overflow-hidden">
-            <span className="text-[10px] font-bold text-cyan-400 uppercase tracking-widest relative z-10">Local System Time</span>
-            <h3 className="text-5xl font-black text-white mt-4 tracking-tighter relative z-10">
+            <span className="text-xs font-medium text-cyan-400 relative z-10">Local time</span>
+            <h3 className="text-5xl font-semibold text-white mt-4 tracking-tighter relative z-10">
               {localTime.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })}
             </h3>
             <span className="text-xs font-mono text-zinc-500 mt-2 relative z-10 block">
@@ -221,19 +226,19 @@ export function WorldClock({ onNavigate }) {
           </div>
 
           <div className="bg-zinc-900/80 border border-zinc-800 p-5 rounded-3xl shadow-lg">
-             <h4 className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-4">World Clock Explorer</h4>
+             <h4 className="text-sm font-semibold text-zinc-300 mb-3">World clock</h4>
              <select 
                 value={selectedZone} 
                 onChange={(e) => setSelectedZone(e.target.value)}
-                className="w-full bg-black border border-zinc-700 rounded-xl px-4 py-3 text-xs font-bold text-white focus:outline-none focus:border-cyan-500 appearance-none mb-4"
+                className="w-full bg-black border border-zinc-700 rounded-xl px-4 py-3 text-xs font-semibold text-white focus:outline-none focus:border-cyan-500 appearance-none mb-4"
              >
                 {timezones.map(tz => (
                    <option key={tz.value} value={tz.value}>{tz.label}</option>
                 ))}
              </select>
              <div className="bg-black border border-zinc-800 rounded-2xl p-6 flex flex-col items-center justify-center">
-                <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-2">{timezones.find(t => t.value === selectedZone)?.label}</span>
-                <span className="text-3xl font-black text-cyan-400 font-mono tracking-wider">{worldTime}</span>
+                <span className="text-[11px] font-medium text-zinc-500 mb-2">{timezones.find(t => t.value === selectedZone)?.label}</span>
+                <span className="text-3xl font-semibold text-cyan-400 font-mono tracking-wider">{worldTime}</span>
              </div>
           </div>
         </div>
@@ -255,7 +260,7 @@ export function WorldClock({ onNavigate }) {
           </div>
           
           <div className="bg-black border border-zinc-800 p-4 rounded-3xl h-48 overflow-y-auto space-y-2 shadow-inner">
-            {laps.length === 0 && <div className="text-center text-zinc-600 font-mono text-xs py-4">No laps recorded.</div>}
+            {laps.length === 0 && <div className="text-center text-zinc-500 text-xs py-4">No laps yet.</div>}
             {laps.map((lapMs, idx) => (
               <div key={idx} className="flex justify-between text-xs font-mono p-2 border-b border-zinc-900">
                 <span className="text-zinc-500">Lap {laps.length - idx}</span>
@@ -276,18 +281,18 @@ export function WorldClock({ onNavigate }) {
             ) : (
               <div className="flex justify-center gap-2 items-center">
                 <div className="flex flex-col items-center">
-                  <input type="number" min="0" value={tHours} onChange={e => setTHours(Number(e.target.value))} className="w-16 h-16 bg-black border border-zinc-700 rounded-2xl text-2xl text-center text-white font-bold focus:outline-none focus:border-cyan-500 appearance-none" />
-                  <span className="text-[9px] font-bold text-zinc-500 uppercase mt-2">Hours</span>
+                  <input type="number" min="0" value={tHours} onChange={e => setTHours(Number(e.target.value))} className="w-16 h-16 bg-black border border-zinc-700 rounded-2xl text-2xl text-center text-white font-semibold focus:outline-none focus:border-cyan-500 appearance-none" />
+                  <span className="text-[11px] font-medium text-zinc-500 mt-2">hours</span>
                 </div>
                 <span className="text-2xl text-zinc-600 pb-5">:</span>
                 <div className="flex flex-col items-center">
-                  <input type="number" min="0" max="59" value={tMinutes} onChange={e => setTMinutes(Number(e.target.value))} className="w-16 h-16 bg-black border border-zinc-700 rounded-2xl text-2xl text-center text-white font-bold focus:outline-none focus:border-cyan-500 appearance-none" />
-                  <span className="text-[9px] font-bold text-zinc-500 uppercase mt-2">Mins</span>
+                  <input type="number" min="0" max="59" value={tMinutes} onChange={e => setTMinutes(Number(e.target.value))} className="w-16 h-16 bg-black border border-zinc-700 rounded-2xl text-2xl text-center text-white font-semibold focus:outline-none focus:border-cyan-500 appearance-none" />
+                  <span className="text-[11px] font-medium text-zinc-500 mt-2">min</span>
                 </div>
                 <span className="text-2xl text-zinc-600 pb-5">:</span>
                 <div className="flex flex-col items-center">
-                  <input type="number" min="0" max="59" value={tSeconds} onChange={e => setTSeconds(Number(e.target.value))} className="w-16 h-16 bg-black border border-zinc-700 rounded-2xl text-2xl text-center text-white font-bold focus:outline-none focus:border-cyan-500 appearance-none" />
-                  <span className="text-[9px] font-bold text-zinc-500 uppercase mt-2">Secs</span>
+                  <input type="number" min="0" max="59" value={tSeconds} onChange={e => setTSeconds(Number(e.target.value))} className="w-16 h-16 bg-black border border-zinc-700 rounded-2xl text-2xl text-center text-white font-semibold focus:outline-none focus:border-cyan-500 appearance-none" />
+                  <span className="text-[11px] font-medium text-zinc-500 mt-2">sec</span>
                 </div>
               </div>
             )}
@@ -304,19 +309,19 @@ export function WorldClock({ onNavigate }) {
 
       {activeTab === 'ALARM' && (
         <div className="bg-zinc-900/80 border border-zinc-800 p-5 rounded-3xl space-y-4 shadow-lg animate-fadeIn">
-          <h3 className="text-[10px] font-bold text-cyan-400 uppercase tracking-widest mb-4">Set Native OS Alarm</h3>
+          <h3 className="text-sm font-semibold text-cyan-400 mb-1">Set an alarm</h3>
           <div className="space-y-3">
             <div>
-              <label className="text-[9px] font-bold text-zinc-500 uppercase tracking-widest pl-1 block mb-1">Target Time (24H)</label>
+              <label className="text-xs font-medium text-zinc-400 pl-1 block mb-1">Time (24-hour)</label>
               <input type="time" value={alarmTime} onChange={e => setAlarmTime(e.target.value)} className="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-xs font-mono text-white focus:outline-none focus:border-cyan-500" />
             </div>
             <div>
-              <label className="text-[9px] font-bold text-zinc-500 uppercase tracking-widest pl-1 block mb-1">Alarm Label</label>
-              <input type="text" value={alarmLabel} onChange={e => setAlarmLabel(e.target.value)} placeholder="e.g., Wake Up / Shift" className="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-xs font-mono text-white focus:outline-none focus:border-cyan-500" />
+              <label className="text-xs font-medium text-zinc-400 pl-1 block mb-1">Label</label>
+              <input type="text" value={alarmLabel} onChange={e => setAlarmLabel(e.target.value)} placeholder="e.g. Wake up" className="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-xs font-mono text-white focus:outline-none focus:border-cyan-500" />
             </div>
           </div>
           <button onClick={handleSetAlarm} className="sov-btn sov-btn-primary sov-btn-block sov-btn-lg mt-4">
-            + Inject Alarm Intent
+            Save alarm
           </button>
         </div>
       )}

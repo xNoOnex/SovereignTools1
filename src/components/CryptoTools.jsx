@@ -31,33 +31,38 @@ export default function CryptoTools() {
         setOutput(hex);
       }
     } catch (error) {
-      setOutput('ERR: Invalid payload for selected operation.');
+      setOutput('Invalid input.');
     }
   };
 
   return (
     <div className="flex flex-col h-full space-y-4 p-4 text-zinc-300 animate-fadeIn">
       <div className="border-b border-rose-900 pb-2 shrink-0">
-        <h2 className="text-xl font-black flex items-center gap-2 uppercase tracking-widest text-rose-500">
+        <h2 className="text-xl font-semibold flex items-center gap-2 text-rose-400">
           <span className="text-2xl">🔐</span> Crypto Deck
         </h2>
-        <p className="text-xs font-mono text-zinc-500">Zero-permission offline cryptography engine.</p>
+        <p className="text-xs text-zinc-500 mt-0.5">Hash and encode offline</p>
       </div>
 
       <div className="flex gap-2 overflow-x-auto pb-2 shrink-0">
-        {['SHA-256', 'ENCODE_B64', 'DECODE_B64', 'HEX'].map((m) => (
+        {[
+          ['SHA-256', 'SHA-256'],
+          ['ENCODE_B64', 'Base64 encode'],
+          ['DECODE_B64', 'Base64 decode'],
+          ['HEX', 'Hex'],
+        ].map(([m, label]) => (
           <button
             key={m}
             onClick={() => { setMode(m); setOutput(''); }}
             className={`sov-chip ${mode === m ? 'sov-chip-active' : ''}`}
           >
-            {m}
+            {label}
           </button>
         ))}
       </div>
 
       <div className="flex flex-col gap-2 shrink-0">
-        <label className="text-[10px] font-bold uppercase tracking-widest text-rose-600">Raw Payload</label>
+        <label className="text-xs font-medium text-rose-400">Input</label>
         <textarea
           value={input}
           onChange={(e) => setInput(e.target.value)}
@@ -68,13 +73,13 @@ export default function CryptoTools() {
 
       <button
         onClick={processData}
-        className="sov-btn sov-btn-block sov-btn-lg bg-rose-900/20 border-rose-900/50 text-rose-500"
+        className="sov-btn sov-btn-block sov-btn-lg bg-rose-900/20 border-rose-900/50 text-rose-400"
       >
-        Execute ⚡
+        Run
       </button>
 
       <div className="flex flex-col gap-2 flex-grow min-h-0">
-        <label className="text-[10px] font-bold uppercase tracking-widest text-rose-600">Generated Output</label>
+        <label className="text-xs font-medium text-rose-400">Output</label>
         <textarea
           readOnly
           value={output}

@@ -22,7 +22,7 @@ export function SmartAI({ onNavigate }) {
   const [messages, setMessages] = useState([
     {
       sender: 'ai',
-      text: '⚡ Sovereign Universal WASM AI Engine. Tap download to initialize local CPU inference.'
+      text: 'Tap below to load a local model. It runs on your device — no internet needed.'
     }
   ]);
   const [inputQuery, setInputQuery] = useState('');
@@ -143,9 +143,9 @@ export function SmartAI({ onNavigate }) {
     <div className="p-4 space-y-4 max-w-2xl mx-auto pb-28 select-none font-sans text-white bg-black min-h-screen flex flex-col">
       <div className="flex justify-between items-center border-b border-zinc-900 pb-3 pt-2 shrink-0">
         <div>
-          <h1 className="text-xl font-black tracking-wider text-white">SOVEREIGN AI</h1>
-          <span className="text-[9px] font-bold theme-accent-text tracking-widest uppercase">
-            {engine ? 'OPTIMIZED CPU ENGINE ACTIVE' : 'OFFLINE REASONING CORE'}
+          <h1 className="text-xl font-semibold text-white">Sovereign AI</h1>
+          <span className="text-[11px] font-medium theme-accent-text">
+            {engine ? 'Model loaded' : 'Not loaded'}
           </span>
         </div>
         <button onClick={() => setShowConfig(!showConfig)} className="sov-btn sov-btn-ghost sov-btn-sm">
@@ -155,8 +155,8 @@ export function SmartAI({ onNavigate }) {
 
       {showConfig && !engine && (
         <div className="bg-zinc-900 border theme-accent-border p-4 rounded-3xl space-y-3 shrink-0 animate-fadeIn">
-          <h3 className="text-xs font-bold theme-accent-text">🧠 Model Selection</h3>
-          <p className="text-[10px] text-zinc-400">Choose your offline intelligence core.</p>
+          <h3 className="text-sm font-semibold theme-accent-text">Model</h3>
+          <p className="text-xs text-zinc-400">Pick the model to run locally.</p>
           <div className="space-y-2">
             {availableModels.map(m => (
               <label key={m.id} className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-colors ${selectedModel === m.id ? 'theme-accent-bg text-black font-bold border-transparent' : 'bg-black text-zinc-400 border-zinc-800'}`}>
@@ -170,10 +170,10 @@ export function SmartAI({ onNavigate }) {
 
       {!engine && (
         <div className="bg-zinc-900/90 border border-zinc-800 p-4 rounded-3xl space-y-3 shrink-0 shadow-xl">
-          <h3 className="text-xs font-bold text-white uppercase tracking-wider">🤖 Manual Load Weights</h3>
-          <p className="text-[10px] text-zinc-400">Cached in IndexedDB. Will not auto-boot to save RAM.</p>
+          <h3 className="text-sm font-semibold text-white">Load a model</h3>
+          <p className="text-xs text-zinc-400">Cached locally. Doesn't load on startup to save RAM.</p>
           <button onClick={initializeUniversalAI} disabled={isDownloading} className="sov-btn sov-btn-primary sov-btn-block">
-            {isDownloading ? `Initializing WASM...` : `Load ${selectedModel.split('/').pop()}`}
+            {isDownloading ? `Loading…` : `Load ${selectedModel.split('/').pop()}`}
           </button>
           {isDownloading && (
             <div className="space-y-1 mt-2">
@@ -187,13 +187,13 @@ export function SmartAI({ onNavigate }) {
       )}
 
       {engine && (
-        <div className="bg-zinc-900/60 border border-zinc-800 p-2.5 rounded-2xl flex justify-between items-center shrink-0 font-mono text-xs">
-          <span className="text-emerald-400 font-bold flex items-center gap-1.5 truncate">🟢 {selectedModel.split('/').pop()} Active</span>
+        <div className="bg-zinc-900/60 border border-zinc-800 p-2.5 rounded-2xl flex justify-between items-center shrink-0 text-xs">
+          <span className="text-emerald-400 font-semibold flex items-center gap-1.5 truncate">🟢 {selectedModel.split('/').pop()}</span>
           <div className="flex items-center gap-2 shrink-0">
-            <button onClick={() => setWebSearchEnabled(!webSearchEnabled)} className={`px-3 py-1 rounded-xl text-[10px] font-bold border transition-colors ${webSearchEnabled ? 'theme-accent-badge' : 'bg-zinc-900 text-zinc-500 border-zinc-800'}`}>
-              Search: {webSearchEnabled ? 'ON' : 'OFF'}
+            <button onClick={() => setWebSearchEnabled(!webSearchEnabled)} className={`px-3 py-1 rounded-full text-[11px] font-semibold border transition-colors ${webSearchEnabled ? 'theme-accent-badge' : 'bg-zinc-900 text-zinc-500 border-zinc-800'}`}>
+              Search {webSearchEnabled ? 'on' : 'off'}
             </button>
-            <button onClick={unloadEngine} className="text-[10px] text-zinc-500 hover:text-red-400 font-bold px-2">Unload</button>
+            <button onClick={unloadEngine} className="text-[11px] text-zinc-500 hover:text-red-400 font-semibold px-2">Unload</button>
           </div>
         </div>
       )}
@@ -201,19 +201,19 @@ export function SmartAI({ onNavigate }) {
       <div className="flex-1 bg-zinc-950/80 border border-zinc-900 rounded-3xl p-4 overflow-y-auto space-y-3 min-h-[260px] max-h-[420px]">
         {messages.map((msg, idx) => (
           <div key={idx} className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
-            <div className={`max-w-[85%] p-3.5 rounded-2xl text-xs leading-relaxed whitespace-pre-wrap ${msg.sender === 'user' ? 'theme-accent-bg text-black font-semibold' : msg.sender === 'system' ? 'bg-zinc-900 border border-zinc-700 text-zinc-400 font-mono text-[10px]' : 'bg-zinc-900 text-zinc-200 border border-zinc-800'}`}>
-              {msg.sender === 'ai' && <span className="text-[10px] font-mono font-bold theme-accent-text block mb-1">Sovereign WASM Engine</span>}
+            <div className={`max-w-[85%] p-3.5 rounded-2xl text-xs leading-relaxed whitespace-pre-wrap ${msg.sender === 'user' ? 'theme-accent-bg text-black font-semibold' : msg.sender === 'system' ? 'bg-zinc-900 border border-zinc-700 text-zinc-400 text-[11px]' : 'bg-zinc-900 text-zinc-200 border border-zinc-800'}`}>
+              {msg.sender === 'ai' && <span className="text-[10px] font-semibold theme-accent-text block mb-1">Assistant</span>}
               {msg.text}
             </div>
           </div>
         ))}
-        {isThinking && <div className="text-xs theme-accent-text font-mono animate-pulse">⚡ Generating...</div>}
+        {isThinking && <div className="text-xs theme-accent-text animate-pulse">Generating…</div>}
         <div ref={chatBottomRef} />
       </div>
 
       <form onSubmit={handleSend} className="flex gap-2 shrink-0 pt-1">
         <input type="text" value={inputQuery} onChange={(e) => setInputQuery(e.target.value)} placeholder="Enter prompt..." className="flex-1 bg-black border border-zinc-800 rounded-2xl px-4 py-3 text-xs text-white font-mono focus:outline-none" />
-        <button type="submit" disabled={isThinking} className="sov-btn sov-btn-primary">SEND</button>
+        <button type="submit" disabled={isThinking} className="sov-btn sov-btn-primary">Send</button>
       </form>
     </div>
   );

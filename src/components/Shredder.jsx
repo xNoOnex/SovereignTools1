@@ -9,7 +9,7 @@ export function Shredder({ onNavigate }) {
   const [filePath, setFilePath] = useState('');
   const [loading, setLoading] = useState(false);
   const [shizukuGranted, setShizukuGranted] = useState(false);
-  const [logs, setLogs] = useState('Awaiting target acquisition...\n');
+  const [logs, setLogs] = useState('Waiting for a file…\n');
   const [showPicker, setShowPicker] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -46,10 +46,10 @@ export function Shredder({ onNavigate }) {
     if (!filePath) return alert("Select or enter a target file path.");
     if (!shizukuGranted) return alert("Shizuku Shell Bridge required for deep-sector logical wipe.");
     
-    if (!window.confirm("WARNING: This will permanently annihilate the file and its logical metadata. Proceed?")) return;
+    if (!window.confirm("This will permanently overwrite the file. Continue?")) return;
 
     setLoading(true);
-    setLogs('INITIATING 3-PASS NUKE PROTOCOL...\n');
+    setLogs('Starting 3-pass overwrite…\n');
     
     const wipeScript = `
       FILE="${filePath}"
@@ -93,46 +93,46 @@ export function Shredder({ onNavigate }) {
     <div className="p-4 space-y-6 max-w-2xl mx-auto pb-28 select-none font-sans text-white min-h-screen relative z-10 animate-fadeIn">
       
       <div className="border-b border-zinc-900 pb-3 pt-2 shrink-0">
-        <h2 className="text-2xl font-black text-white flex items-center gap-3"><span className="text-3xl text-red-500 drop-shadow-[0_0_10px_rgba(239,68,68,0.8)]">☣️</span> Data Shredder [WIP]</h2>
-        <p className="text-xs text-zinc-400 mt-2">Logical sector overwrite and metadata obfuscation.</p>
+        <h2 className="text-xl font-semibold text-white flex items-center gap-3"><span className="text-3xl text-red-500">☣️</span> File Shredder</h2>
+        <p className="text-xs text-zinc-400 mt-1">Overwrite and delete files permanently.</p>
       </div>
 
       <div className={`p-4 rounded-3xl flex flex-col gap-3 shadow-lg ${shizukuGranted ? 'bg-emerald-950/30 border border-emerald-900/50' : 'bg-red-950/30 border border-red-900/50'}`}>
-        <div className="flex justify-between items-center">
-            <div>
-            <h4 className="text-xs font-bold text-white uppercase tracking-widest">Execution Engine</h4>
-            <p className="text-[10px] font-mono mt-1 text-zinc-400">Shizuku Root Bridge</p>
+        <div className="flex justify-between items-center gap-3">
+            <div className="min-w-0">
+            <h4 className="text-sm font-semibold text-white">Engine</h4>
+            <p className="text-[11px] mt-0.5 text-zinc-400">Shizuku root bridge</p>
             </div>
-            <button onClick={checkShizuku} className={`sov-btn sov-btn-sm ${shizukuGranted ? 'bg-emerald-600 border-emerald-400 text-black' : 'sov-btn-danger-solid'}`}>
-            {shizukuGranted ? 'CONNECTED' : 'CHECK STATUS'}
+            <button onClick={checkShizuku} className={`sov-btn sov-btn-sm shrink-0 ${shizukuGranted ? 'bg-emerald-600 border-emerald-400 text-black' : 'sov-btn-danger-solid'}`}>
+            {shizukuGranted ? 'Connected' : 'Check'}
             </button>
         </div>
         {!shizukuGranted && (
             <button onClick={forceRequestShizuku} className="sov-btn sov-btn-secondary sov-btn-block">
-                Force Permission Request
+                Request permission
             </button>
         )}
       </div>
 
       <div className="bg-zinc-900/80 backdrop-blur border border-zinc-800 p-6 rounded-3xl space-y-5 shadow-xl">
-        <div className="flex justify-between items-center">
+        <div className="flex justify-between items-center gap-3">
           <div>
-            <h3 className="text-xs font-bold text-red-400 uppercase tracking-widest mb-1">Target Selection</h3>
-            <p className="text-[10px] text-zinc-500 font-mono">Select a file from storage or enter absolute path.</p>
+            <h3 className="text-sm font-semibold text-red-400 mb-1">Select a file</h3>
+            <p className="text-[11px] text-zinc-500">Pick one from your storage or paste the path.</p>
           </div>
-          <button onClick={() => setShowPicker(!showPicker)} className="sov-btn sov-btn-secondary sov-btn-sm">
-            {showPicker ? 'Close Picker' : '📂 Pick File'}
+          <button onClick={() => setShowPicker(!showPicker)} className="sov-btn sov-btn-secondary sov-btn-sm shrink-0">
+            {showPicker ? 'Close' : '📂 Pick'}
           </button>
         </div>
 
         {showPicker && (
           <div className="bg-black/90 border border-zinc-800 rounded-2xl p-4 space-y-3 animate-fadeIn">
-            <input type="text" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} placeholder="🔍 Search indexed files..." className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3 text-xs text-white font-mono focus:outline-none" />
+            <input type="text" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} placeholder="Search files…" className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3 text-xs text-white focus:outline-none" />
             <div className="max-h-48 overflow-y-auto space-y-2 pr-1">
               {filteredFiles.length === 0 ? (
-                <div className="flex flex-col gap-2 items-center text-center text-zinc-600 font-mono text-xs py-4">
+                <div className="flex flex-col gap-2 items-center text-center text-zinc-500 text-xs py-4">
                     <span>No files found.</span>
-                    <button onClick={runGlobalScan} className="sov-btn sov-btn-secondary sov-btn-sm">Run Global Rescan</button>
+                    <button onClick={runGlobalScan} className="sov-btn sov-btn-secondary sov-btn-sm">Rescan storage</button>
                 </div>
               ) : (
                 filteredFiles.map((file, idx) => (
@@ -159,7 +159,7 @@ export function Shredder({ onNavigate }) {
           disabled={loading || !shizukuGranted || !filePath} 
           className="sov-btn sov-btn-danger-solid sov-btn-block sov-btn-xl"
         >
-          {loading ? 'EXECUTING NUKE...' : '🔥 ANNIHILATE TARGET'}
+          {loading ? 'Shredding…' : '🔥 Shred file'}
         </button>
       </div>
 

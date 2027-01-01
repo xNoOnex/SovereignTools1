@@ -31,29 +31,29 @@ export function Home({ onNavigate, navigateTo, currentMode = "BASIC" }) {
         }
     };
 
-    // YOUR EXACT ORIGINAL ROUTING IDs PRESERVED
+    // Route IDs are unchanged — only the labels and blurbs are reworded.
     const allTools = [
-        { id: "worldclock", icon: "⏱️", label: "Chronos Hub", desc: "Stopwatch, Timer, Alarms", isExpert: false },
-        { id: "swarm_comms", icon: "🐝", label: "Swarm Comms", desc: "Encrypted Gossip Relay", isExpert: false },
-        { id: "calendar", icon: "📅", label: "Calendar Grid", desc: "Offline Scheduling", isExpert: false },
-        { id: "recorder", icon: "🎙️", label: "Stealth Recorder", desc: "Voice Capture Archive", isExpert: false },
-        { id: "netsec", icon: "⚡", label: "NetSec & SysOps [WIP]", desc: "Network scanners & diagnostics", isExpert: true },
-        { id: "debloat", icon: "☣️", label: "Target Eradication", desc: "Remove bloatware & hidden apps", isExpert: true },
-        { id: "shred", icon: "☢️", label: "Data Shredder [WIP]", desc: "Permanently erase sensitive files", isExpert: true },
-        { id: "fileviewer", icon: "📁", label: "Universal Explorer", desc: "Raw Filesystem Navigator", isExpert: true },
-        { id: "audio", icon: "🎧", label: "Sovereign Audio", desc: "Local Background Player", isExpert: false },
-        { id: "gallery", icon: "🖼️", label: "Secure Gallery", desc: "Encrypted Media Viewer", isExpert: false },
-    { id: "qr_gen", icon: "🔳", label: "Pro Generator", desc: "High-Fidelity Optical Payloads", isExpert: false },
-        { id: "comms", icon: "📡", label: "Comm Link", desc: "Secure offline chat", isExpert: false },
-        { id: "aes", icon: "🔐", label: "AES Cipher", desc: "Military-Grade Text Crypto", isExpert: false },
-      { id: "datautils", icon: "🧰", label: "Data Utils", desc: "Offline Hash & Encode Engine", isExpert: false },
-      { id: "browser", icon: "🌐", label: "Stealth Browser", desc: "Multi-tab isolated environment", isExpert: false },
-        { id: "camera", icon: "📸", label: "Sovereign Camera", desc: "Stealth Capture Engine", isExpert: false },
-        { id: "docs", icon: "📝", label: "Encrypted Docs", desc: "Local Markdown Vault", isExpert: false },
-        { id: "vault", icon: "🏦", label: "Secure Vault", desc: "Zero-Knowledge Storage", isExpert: false },
-        { id: "ai", icon: "🧠", label: "Smart AI", desc: "Local Intelligence Node", isExpert: false },
-        { id: "calc", icon: "🧮", label: "Stealth Calc", desc: "Decoy Interface Masking", isExpert: false }
-      , { id: "ripped_media", icon: "🗄️", label: "Ripped Media", desc: "Encrypted Vault", isExpert: false }
+        { id: "worldclock", icon: "⏱️", label: "Chronos Hub", desc: "Stopwatch, timer, world clock", isExpert: false },
+        { id: "swarm_comms", icon: "🐝", label: "Swarm Comms", desc: "Offline group messaging", isExpert: false },
+        { id: "calendar", icon: "📅", label: "Calendar", desc: "Scheduling and alarms", isExpert: false },
+        { id: "recorder", icon: "🎙️", label: "Stealth Recorder", desc: "Encrypted voice notes", isExpert: false },
+        { id: "netsec", icon: "⚡", label: "NetSec & SysOps", desc: "Network and system diagnostics", isExpert: true },
+        { id: "debloat", icon: "☣️", label: "Target Eradication", desc: "Remove bloatware and hidden apps", isExpert: true },
+        { id: "shred", icon: "☢️", label: "Data Shredder", desc: "Permanently erase files", isExpert: true },
+        { id: "fileviewer", icon: "📁", label: "File Explorer", desc: "Browse device storage", isExpert: true },
+        { id: "audio", icon: "🎧", label: "Sovereign Audio", desc: "Background music player", isExpert: false },
+        { id: "gallery", icon: "🖼️", label: "Secure Gallery", desc: "Encrypted photos and video", isExpert: false },
+        { id: "qr_gen", icon: "🔳", label: "QR & Barcodes", desc: "Generate and scan codes", isExpert: false },
+        { id: "comms", icon: "📡", label: "Comm Link", desc: "Peer-to-peer chat", isExpert: false },
+        { id: "aes", icon: "🔐", label: "AES Cipher", desc: "Text encryption and keys", isExpert: false },
+        { id: "datautils", icon: "🧰", label: "Data Utilities", desc: "Hashing and encoding", isExpert: false },
+        { id: "browser", icon: "🌐", label: "Stealth Browser", desc: "Private browsing sessions", isExpert: false },
+        { id: "camera", icon: "📸", label: "Sovereign Camera", desc: "Photos, video, QR, OCR", isExpert: false },
+        { id: "docs", icon: "📝", label: "Encrypted Docs", desc: "Notes and documents", isExpert: false },
+        { id: "vault", icon: "🏦", label: "Secure Vault", desc: "Passwords and credentials", isExpert: false },
+        { id: "ai", icon: "🧠", label: "Smart AI", desc: "On-device assistant", isExpert: false },
+        { id: "calc", icon: "🧮", label: "Stealth Calc", desc: "Standard, timesheet, tax", isExpert: false },
+        { id: "ripped_media", icon: "🗄️", label: "Ripped Media", desc: "Saved downloads", isExpert: false }
 ];
 
     
@@ -79,53 +79,61 @@ export function Home({ onNavigate, navigateTo, currentMode = "BASIC" }) {
   return (
     <div className="p-6 pb-24 space-y-6 max-w-xl mx-auto select-none animate-fade-in">
             
-            {/* Mesh Opt-In Banner */}
+            {/* Mesh opt-in banner */}
             {!meshActive && (
-                <div className="mb-6 border-l-4 border-orange-500 bg-orange-950/40 p-4 rounded-r-xl shadow-lg shrink-0">
-                    <h3 className="text-[11px] font-black text-orange-400 uppercase tracking-widest mb-2 flex items-center gap-2">
-                        <span>⚠️</span> Sovereign Mesh Participation
+                <div className="mb-6 border border-orange-500/40 bg-orange-950/30 p-4 rounded-2xl shadow-lg shrink-0">
+                    <h3 className="text-sm font-semibold text-orange-300 mb-2 flex items-center gap-2">
+                        <span>📡</span> Join the local mesh
                     </h3>
-                    <p className="text-[10px] text-orange-200/70 mb-4 leading-relaxed font-mono">
-                        By opting in, you authorize this device to permanently participate in the localized darknet. This allows you to host or join encrypted WebRTC tunnels without external infrastructure.
-                        <br/><br/><strong className="text-orange-400">WARNING:</strong> This is a one-way, permanent execution.
+                    <p className="text-xs text-orange-200/70 mb-3 leading-relaxed">
+                        Let this device relay encrypted messages to nearby peers over Bluetooth, with no internet connection needed.
+                    </p>
+                    <p className="text-[11px] text-orange-300/70 mb-4 leading-relaxed">
+                        This is a one-time opt-in and can't be undone from inside the app.
                     </p>
                     <button
                         onClick={() => { localStorage.setItem("sovereign_mesh_node", "true"); setMeshActive(true); }}
-                        className="sov-btn sov-btn-block sov-btn-lg bg-orange-900/40 border-orange-500/50 text-orange-400">
-                        UNDERSTOOD: PERMANENTLY OPT-IN
+                        className="sov-btn sov-btn-block sov-btn-lg bg-orange-900/40 border-orange-500/50 text-orange-300">
+                        Turn on mesh
                     </button>
                 </div>
             )}
             
             {meshActive && (
-                <div className="mb-6 w-full flex items-center justify-between border border-emerald-900/50 bg-emerald-950/20 p-3 rounded-xl shadow-inner shrink-0">
-                    <div className="flex items-center gap-3">
-                        <span className="relative flex h-3 w-3">
+                <div className="mb-6 w-full flex items-center justify-between gap-3 border border-emerald-900/50 bg-emerald-950/20 p-3 rounded-2xl shrink-0">
+                    <div className="flex items-center gap-3 min-w-0">
+                        <span className="relative flex h-3 w-3 shrink-0">
                             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                             <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
                         </span>
-                        <div>
-                            <h3 className="text-[10px] font-black text-emerald-400 uppercase tracking-widest">Sovereign Node Active</h3>
-                            <p className="text-[9px] text-emerald-500/80 uppercase font-mono">Permanent Mesh Opt-In Confirmed</p>
+                        <div className="min-w-0">
+                            <h3 className="text-sm font-semibold text-emerald-300 truncate">Mesh is on</h3>
+                            <p className="text-[11px] text-emerald-500/80 truncate">Relaying to nearby peers</p>
                         </div>
                     </div>
-                    <span className="text-[9px] text-emerald-900 font-black px-2 py-1 bg-emerald-400 rounded">LOCKED</span>
+                    <span className="text-[10px] text-emerald-200 font-semibold px-2.5 py-1 bg-emerald-500/20 border border-emerald-500/40 rounded-full shrink-0">
+                        Active
+                    </span>
                 </div>
             )}
 
-            {/* Shizuku Core Engine Banner - HIDDEN ON BASIC */}
+            {/* Shizuku banner — Expert mode only */}
             {currentMode === "EXPERT" && (
-                <div className={`w-full p-4 rounded-2xl flex justify-between items-center shadow-xl mb-6 border ${shizukuStatus === 'CONNECTED' ? 'bg-emerald-950/30 border-emerald-900/50' : 'bg-red-950/30 border-red-900/50'}`}>
-                    <div>
-                        <h3 className="text-xs font-bold text-white uppercase tracking-widest flex items-center gap-2">
-                            <span>⚙️</span> Shizuku Core Engine
+                <div className={`w-full p-4 rounded-2xl flex justify-between items-center gap-3 shadow-xl mb-6 border ${shizukuStatus === 'CONNECTED' ? 'bg-emerald-950/30 border-emerald-900/50' : 'bg-red-950/30 border-red-900/50'}`}>
+                    <div className="min-w-0">
+                        <h3 className="text-sm font-semibold text-white flex items-center gap-2">
+                            <span>⚙️</span> Shizuku
                         </h3>
-                        <p className="text-[10px] font-mono text-zinc-500 mt-1">Master Link for Root Modules</p>
+                        <p className="text-[11px] text-zinc-400 mt-0.5 truncate">
+                            {shizukuStatus === 'CONNECTED'
+                                ? "Connected — root tools available"
+                                : "Not connected — root tools unavailable"}
+                        </p>
                     </div>
                     {shizukuStatus === 'CONNECTED' ? (
-                        <span className="sov-btn sov-btn-sm bg-emerald-900 border-emerald-700 text-emerald-300">Linked</span>
+                        <span className="sov-btn sov-btn-sm bg-emerald-900 border-emerald-700 text-emerald-300 shrink-0">Connected</span>
                     ) : (
-                        <button onClick={forceConnect} className="sov-btn sov-btn-danger-solid sov-btn-sm">FORCE LINK</button>
+                        <button onClick={forceConnect} className="sov-btn sov-btn-danger-solid sov-btn-sm shrink-0">Connect</button>
                     )}
                 </div>
             )}
@@ -144,9 +152,9 @@ export function Home({ onNavigate, navigateTo, currentMode = "BASIC" }) {
                             className="sov-tile group">
                             
                             {tool.isExpert && (
-                                <div className="absolute top-0 right-0 w-9 h-9 rounded-bl-3xl flex items-start justify-end p-2 bg-red-500/20 text-red-500">
-                                    <span className="text-[10px] font-black">R</span>
-                                </div>
+                                <span className="absolute top-2 right-2 text-[9px] font-semibold uppercase tracking-wide text-red-300 bg-red-500/15 border border-red-500/30 px-1.5 py-0.5 rounded-full">
+                                    Root
+                                </span>
                             )}
                             
                             <div className="relative z-10 flex flex-col h-full w-full pointer-events-none">

@@ -49,8 +49,8 @@ export function SovereignAudio({ globalTrackIndex, isPlaying, handlePlayTrack, t
     <div className="p-4 space-y-6 max-w-2xl mx-auto pb-36 select-none text-white animate-fadeIn font-sans">
       <div className="border-b border-zinc-900 pb-3 pt-2 shrink-0 flex justify-between items-center">
         <div>
-          <h2 className="text-2xl font-black flex items-center gap-3"><span className="text-3xl text-cyan-400">🎧</span> Sovereign Audio</h2>
-          <p className="text-xs text-zinc-400 mt-1">Global background media engine ({audioFiles.length} tracks)</p>
+          <h2 className="text-xl font-semibold flex items-center gap-3"><span className="text-3xl text-cyan-400">🎧</span> Audio</h2>
+          <p className="text-xs text-zinc-400 mt-1">{audioFiles.length} tracks found</p>
         </div>
         <button onClick={runGlobalScan} className="sov-btn sov-btn-secondary sov-btn-sm">Rescan</button>
       </div>
@@ -59,11 +59,11 @@ export function SovereignAudio({ globalTrackIndex, isPlaying, handlePlayTrack, t
         <div className="bg-zinc-900/90 border border-cyan-500/40 p-5 rounded-3xl space-y-4 shadow-2xl animate-fadeIn">
           <div className="flex justify-between items-start">
             <div className="truncate max-w-[80%]">
-              <span className="text-[9px] font-bold text-cyan-400 uppercase tracking-widest">Now Playing Globally</span>
-              <h3 className="text-sm font-bold text-white truncate mt-0.5">{currentTrack.name}</h3>
-              <span className="text-[9px] font-mono text-zinc-500">{currentTrack.folder}</span>
+              <span className="text-[11px] font-medium text-cyan-400">Now playing</span>
+              <h3 className="text-sm font-semibold text-white truncate mt-0.5">{currentTrack.name}</h3>
+              <span className="text-[11px] text-zinc-500">{currentTrack.folder}</span>
             </div>
-            <button onClick={stopAudio} className="sov-btn sov-btn-secondary sov-btn-sm">STOP ⏹</button>
+            <button onClick={stopAudio} className="sov-btn sov-btn-secondary sov-btn-sm">Stop</button>
           </div>
           <div className="flex items-center justify-center gap-4 pt-2">
             <button onClick={handlePrevTrack} className="w-10 h-10 bg-black rounded-full border border-zinc-800 flex items-center justify-center text-xs active:scale-95">⏮</button>
@@ -91,19 +91,19 @@ export function SovereignAudio({ globalTrackIndex, isPlaying, handlePlayTrack, t
                   <span className="text-xl opacity-80">{globalTrackIndex === idx && isPlaying ? '🔊' : '🎵'}</span>
                   <div className="truncate">
                     <span className="text-xs font-bold text-white block truncate">{file.name}</span>
-                    <span className="text-[9px] font-mono text-zinc-500 uppercase">{file.folder} • .{file.ext}</span>
+                    <span className="text-[11px] text-zinc-500">{file.folder} · .{file.ext}</span>
                   </div>
                 </div>
                 {playlists.length > 0 && (
-                  <button onClick={(e) => { e.stopPropagation(); setShowPlaylistMenu(showPlaylistMenu === idx ? null : idx); }} className="text-[9px] font-bold uppercase tracking-widest bg-black text-cyan-400 border border-zinc-800 px-3 py-2 rounded-xl ml-2 shrink-0 active:bg-zinc-800">
-                    + P.LIST
+                  <button onClick={(e) => { e.stopPropagation(); setShowPlaylistMenu(showPlaylistMenu === idx ? null : idx); }} className="text-[10px] font-semibold bg-black text-cyan-400 border border-zinc-800 px-3 py-2 rounded-full ml-2 shrink-0 active:bg-zinc-800">
+                    + Playlist
                   </button>
                 )}
               </div>
               
               {showPlaylistMenu === idx && (
                  <div className="absolute right-0 top-full mt-2 w-48 bg-zinc-900 border border-zinc-700 rounded-xl shadow-2xl z-50 overflow-hidden animate-fadeIn">
-                    <div className="p-2 border-b border-zinc-800 bg-black/50 text-[9px] font-bold text-zinc-400 uppercase tracking-widest text-center">Select Destination</div>
+                    <div className="p-2 border-b border-zinc-800 bg-black/50 text-[11px] font-medium text-zinc-400 text-center">Add to playlist</div>
                     <div className="max-h-40 overflow-y-auto">
                        {playlists.map(pl => (
                           <button key={pl.id} onClick={(e) => { e.stopPropagation(); addToPlaylist(pl.id, file); }} className="w-full text-left px-4 py-3 text-xs font-bold text-white hover:bg-cyan-900/40 transition-colors border-b border-zinc-800/50 last:border-0 truncate">
@@ -128,8 +128,8 @@ export function SovereignAudio({ globalTrackIndex, isPlaying, handlePlayTrack, t
             {playlists.map(pl => (
               <div key={pl.id} className="bg-zinc-900 border border-zinc-800 p-4 rounded-2xl space-y-2">
                 <div className="flex justify-between items-center">
-                  <h4 className="text-xs font-bold text-white">{pl.name}</h4>
-                  <span className="text-[9px] font-mono text-zinc-500">{pl.tracks.length} tracks</span>
+                  <h4 className="text-sm font-semibold text-white">{pl.name}</h4>
+                  <span className="text-[11px] text-zinc-500">{pl.tracks.length} tracks</span>
                 </div>
                 <div className="space-y-1">
                   {pl.tracks.map((t, i) => (

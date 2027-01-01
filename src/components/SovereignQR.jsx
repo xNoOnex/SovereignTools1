@@ -124,16 +124,16 @@ export function SovereignQR({ onNavigate, onScanSuccess }) {
       {isEncrypting && (
         <div className="fixed inset-0 z-[99999] bg-black/90 backdrop-blur-xl flex flex-col items-center justify-center">
            <div className="w-16 h-16 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin mb-6"></div>
-           <h2 className="text-emerald-500 font-black tracking-[0.2em] uppercase text-lg animate-pulse">Encrypting Matrix</h2>
+           <h2 className="text-emerald-400 text-lg font-semibold animate-pulse">Saving to vault…</h2>
         </div>
       )}
 
       <div className="flex justify-between items-center mb-6 border-b border-zinc-900 pb-4">
         <div>
-          <h1 className="text-xl font-bold tracking-wide flex items-center gap-2">
-            <span className="text-cyan-500">👁️</span> Optical Transceiver
+          <h1 className="text-xl font-semibold flex items-center gap-2">
+            <span className="text-cyan-500">👁️</span> QR & Barcodes
           </h1>
-          <p className="text-xs text-zinc-500 font-mono mt-0.5">Multi-Format Payload Engine</p>
+          <p className="text-xs text-zinc-500 mt-0.5">Generate or scan codes</p>
         </div>
         {!onScanSuccess && (
           <button onClick={() => onNavigate('home')} className="sov-btn sov-btn-secondary sov-btn-sm">
@@ -216,14 +216,14 @@ export function SovereignQR({ onNavigate, onScanSuccess }) {
 
           <div className="grid grid-cols-2 gap-4 pt-4 border-t border-zinc-900">
             <div className="space-y-1">
-              <label className="text-[9px] font-bold text-zinc-500 uppercase tracking-widest">Line Color</label>
+              <label className="text-xs font-medium text-zinc-400">Line color</label>
               <div className="flex items-center gap-2 bg-black border border-zinc-800 p-2 rounded-lg">
                 <input type="color" value={lineColor} onChange={(e) => setLineColor(e.target.value)} className="w-6 h-6 rounded cursor-pointer bg-transparent border-0" />
                 <span className="text-xs font-mono text-zinc-400 uppercase">{lineColor}</span>
               </div>
             </div>
             <div className="space-y-1">
-              <label className="text-[9px] font-bold text-zinc-500 uppercase tracking-widest">Background</label>
+              <label className="text-xs font-medium text-zinc-400">Background</label>
               <div className="flex items-center gap-2 bg-black border border-zinc-800 p-2 rounded-lg">
                 <input type="color" value={bgColor} onChange={(e) => setBgColor(e.target.value)} className="w-6 h-6 rounded cursor-pointer bg-transparent border-0" />
                 <span className="text-xs font-mono text-zinc-400 uppercase">{bgColor}</span>
@@ -233,7 +233,7 @@ export function SovereignQR({ onNavigate, onScanSuccess }) {
 
           {(qrType === 'qrcode' || qrType === 'microqrcode') && (
             <div className="space-y-1 pt-2">
-              <label className="text-[9px] font-bold text-zinc-500 uppercase tracking-widest">Error Correction</label>
+              <label className="text-xs font-medium text-zinc-400">Error correction</label>
               <select className="w-full bg-black border border-zinc-800 rounded-lg p-2 text-xs text-zinc-300 focus:outline-none focus:border-cyan-500" value={ecLevel} onChange={(e) => setEcLevel(e.target.value)}>
                 <option value="L">Low (7% Recovery)</option>
                 <option value="M">Medium (15% Recovery)</option>
@@ -247,7 +247,7 @@ export function SovereignQR({ onNavigate, onScanSuccess }) {
             <div className="bg-white p-4 rounded-xl shadow-[0_0_30px_rgba(16,185,129,0.2)] overflow-hidden flex justify-center w-full" style={{ backgroundColor: bgColor }}>
               <canvas id="sovereign-canvas" className="max-w-full h-auto"></canvas>
             </div>
-            <span className="text-[10px] font-mono text-emerald-500 mt-4 tracking-widest uppercase animate-pulse">Optical Canvas Rendered</span>
+            <span className="text-[11px] text-emerald-400 mt-4 animate-pulse">Preview</span>
             
             <div className="w-full mt-6 space-y-3">
               <input 
@@ -270,7 +270,7 @@ export function SovereignQR({ onNavigate, onScanSuccess }) {
 
       {activeTab === 'scan' && (
         <div className="space-y-4 bg-zinc-950 p-5 rounded-2xl border border-zinc-800 animate-fadeIn flex flex-col items-center">
-          <p className="text-amber-500 font-mono text-[10px] tracking-widest uppercase text-center w-full mb-2">Initialize Optical Sensor</p>
+          <p className="text-amber-400 text-xs text-center w-full mb-2">Point the camera at a code</p>
           <div className="w-full max-w-sm aspect-square rounded-2xl overflow-hidden border-2 border-dashed border-amber-500/50 relative">
             <div id="sovereign-reader" className="w-full h-full bg-black"></div>
             {scanError && <div className="absolute inset-0 bg-black/80 flex items-center justify-center text-red-500 text-xs font-bold text-center p-4">{scanError}</div>}

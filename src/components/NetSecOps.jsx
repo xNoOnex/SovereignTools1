@@ -121,8 +121,8 @@ export function NetSecOps({ onNavigate }) {
          <div className="flex items-center gap-3">
              <span className="text-3xl">{activeTool ? activeTool.icon : '⚡'}</span>
              <div>
-                 <h2 className="text-lg font-black tracking-widest text-orange-500 uppercase">{activeTool ? activeTool.name : 'NetSec & SysOps [WIP]'}</h2>
-                 <span className="text-[10px] text-orange-500 font-bold bg-orange-950/40 px-2 py-0.5 rounded border border-orange-900/50 uppercase">Shizuku Shell Bridge</span>
+                 <h2 className="text-lg font-semibold text-orange-400">{activeTool ? activeTool.name : 'NetSec & SysOps'}</h2>
+                 <span className="text-[11px] text-orange-300 font-medium bg-orange-950/40 px-2.5 py-0.5 rounded-full border border-orange-900/50">Shizuku</span>
              </div>
          </div>
          <button onClick={() => activeTool ? closeTool() : (typeof onNavigate === 'function' ? onNavigate('home') : null)} className="sov-icon-btn font-black">
@@ -142,13 +142,13 @@ export function NetSecOps({ onNavigate }) {
       ) : (
           <div className="flex flex-col flex-1 overflow-hidden">
               <div className="bg-zinc-950 border border-zinc-800 p-4 rounded-2xl mb-3 shrink-0 shadow-lg overflow-y-auto max-h-48">
-                  <h3 className="text-xs font-black text-cyan-400 uppercase tracking-widest mb-1">Details</h3>
-                  <p className="text-[11px] text-zinc-300 mb-4 leading-relaxed">{activeTool.details}</p>
+                  <h3 className="text-sm font-semibold text-cyan-400 mb-1">Details</h3>
+                  <p className="text-xs text-zinc-300 mb-4 leading-relaxed">{activeTool.details}</p>
                   
-                  <h3 className={`text-xs font-black uppercase tracking-widest mb-1 ${activeTool.id === 'assassin' ? 'text-red-500 animate-pulse text-sm mt-2' : 'text-rose-500'}`}>
-                  {activeTool.id === 'assassin' ? '⚠️ CRITICAL WARNING ⚠️' : 'Disclaimer'}
+                  <h3 className={`text-sm font-semibold mb-1 ${activeTool.id === 'assassin' ? 'text-red-400 mt-2' : 'text-rose-400'}`}>
+                  {activeTool.id === 'assassin' ? '⚠️ Warning' : 'Note'}
               </h3>
-              <p className={`text-[11px] leading-relaxed font-mono ${activeTool.id === 'assassin' ? 'text-red-400 bg-red-950/40 p-3 rounded-xl border border-red-900/80 font-bold shadow-inner' : 'text-rose-400/80'}`}>
+              <p className={`text-xs leading-relaxed ${activeTool.id === 'assassin' ? 'text-red-300 bg-red-950/40 p-3 rounded-xl border border-red-900/60' : 'text-rose-300/80'}`}>
                   {activeTool.disclaimer}
               </p>
               </div>
@@ -166,13 +166,13 @@ export function NetSecOps({ onNavigate }) {
               <button 
                   onClick={handleExecute}
                   disabled={isRunning}
-                  className={`sov-btn sov-btn-block sov-btn-lg mb-3 shrink-0 ${isRunning ? 'sov-btn-secondary' : 'bg-orange-600/20 text-orange-500 border-orange-500/50'}`}
+                  className={`sov-btn sov-btn-block sov-btn-lg mb-3 shrink-0 ${isRunning ? 'sov-btn-secondary' : 'bg-orange-600/20 text-orange-400 border-orange-500/50'}`}
               >
-                  {isRunning ? 'Executing Sequence...' : 'Execute Sequence'}
+                  {isRunning ? 'Running…' : 'Run'}
               </button>
 
               <div className="flex-1 bg-black border border-zinc-800 rounded-xl p-4 overflow-y-auto font-mono text-[10px] text-zinc-400 whitespace-pre-wrap shadow-inner">
-                  {logs || '> Standby...'}
+                  {logs || 'Ready.'}
               </div>
           </div>
       )}

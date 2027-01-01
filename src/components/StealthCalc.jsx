@@ -109,15 +109,20 @@ export function StealthCalc({ onNavigate }) {
     <div className="p-4 space-y-4 max-w-2xl mx-auto pb-28 select-none font-sans text-white min-h-screen flex flex-col relative z-10 animate-fadeIn">
       
       <div className="border-b border-zinc-900 pb-3 pt-2 shrink-0">
-        <h2 className="text-2xl font-black text-white flex items-center gap-3"><span className="text-3xl drop-shadow">🧮</span> Stealth Calculator</h2>
-        <p className="text-xs text-zinc-400 mt-2">Isolated, multi-engine mathematical processor.</p>
+        <h2 className="text-xl font-semibold text-white flex items-center gap-3"><span className="text-3xl">🧮</span> Calculator</h2>
+        <p className="text-xs text-zinc-400 mt-1">Standard, timesheet, and tax estimates.</p>
       </div>
 
       {/* MULTI-CALC TABS */}
       <div className="flex gap-2 shrink-0 overflow-x-auto no-scrollbar">
-        {['STANDARD', 'SCIENTIFIC', 'TIMESHEET', 'TAX'].map(tab => (
-          <button key={tab} onClick={() => setActiveTab(tab)} className={`sov-chip ${activeTab === tab ? 'sov-chip-active' : ''}`}>
-            {tab}
+        {[
+          { id: 'STANDARD', label: 'Standard' },
+          { id: 'SCIENTIFIC', label: 'Scientific' },
+          { id: 'TIMESHEET', label: 'Timesheet' },
+          { id: 'TAX', label: 'Tax' },
+        ].map(tab => (
+          <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`sov-chip ${activeTab === tab.id ? 'sov-chip-active' : ''}`}>
+            {tab.label}
           </button>
         ))}
       </div>
@@ -163,13 +168,13 @@ export function StealthCalc({ onNavigate }) {
           
           <div className="flex gap-3 shrink-0">
             <div className="flex-1 bg-zinc-900/80 backdrop-blur border border-zinc-800 p-4 rounded-3xl shadow-xl flex flex-col justify-between">
-              <h3 className="text-[10px] font-bold theme-accent-text uppercase tracking-widest">Total Hours</h3>
-              <span className="text-2xl font-mono font-bold text-white mt-1">{timesheetData.timeString}</span>
+              <h3 className="text-xs font-medium theme-accent-text">Total hours</h3>
+              <span className="text-2xl font-mono font-semibold text-white mt-1">{timesheetData.timeString}</span>
             </div>
             
             <div className="flex-1 bg-black/60 border border-zinc-800 p-4 rounded-3xl shadow-inner flex flex-col justify-between">
               <div className="flex items-center justify-between mb-2">
-                <h3 className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest">Est. Gross</h3>
+                <h3 className="text-xs font-medium text-emerald-400">Est. gross</h3>
                 <input type="number" value={hourlyRate} onChange={e => setHourlyRate(e.target.value)} placeholder="Wage/hr" className="w-20 bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-1 text-[10px] text-white font-mono focus:outline-none" />
               </div>
               <span className="text-2xl font-mono font-bold text-emerald-400">${timesheetData.grossPay.toFixed(2)}</span>
@@ -179,7 +184,7 @@ export function StealthCalc({ onNavigate }) {
           <div className="flex-1 space-y-3 overflow-y-auto pb-4">
             {shifts.map((shift, idx) => (
               <div key={shift.id} className="bg-black/60 border border-zinc-800 p-4 rounded-2xl flex items-center justify-between shadow-inner">
-                <span className="text-[10px] font-bold text-zinc-500 uppercase w-12">Day {idx + 1}</span>
+                <span className="text-[11px] font-medium text-zinc-500 w-12">Day {idx + 1}</span>
                 <input type="time" value={shift.start} onChange={(e) => updateShift(shift.id, 'start', e.target.value)} className="bg-zinc-900 text-white text-xs font-mono p-2 rounded-lg border border-zinc-700 focus:outline-none" />
                 <span className="text-zinc-500 text-xs">➔</span>
                 <input type="time" value={shift.end} onChange={(e) => updateShift(shift.id, 'end', e.target.value)} className="bg-zinc-900 text-white text-xs font-mono p-2 rounded-lg border border-zinc-700 focus:outline-none" />
@@ -187,7 +192,7 @@ export function StealthCalc({ onNavigate }) {
               </div>
             ))}
             <button onClick={addShift} className="sov-btn sov-btn-secondary sov-btn-block">
-              + Add Work Day
+              + Add day
             </button>
           </div>
         </div>
@@ -198,14 +203,14 @@ export function StealthCalc({ onNavigate }) {
         <div className="flex-1 flex flex-col space-y-4 animate-fadeIn overflow-y-auto">
           
           <div className="flex gap-2 shrink-0">
-            <button onClick={() => setTaxMode('INCOME')} className={`sov-chip flex-1 ${taxMode === 'INCOME' ? 'sov-chip-active' : ''}`}>Income Auditor</button>
-            <button onClick={() => setTaxMode('FLAT')} className={`sov-chip flex-1 ${taxMode === 'FLAT' ? 'sov-chip-active' : ''}`}>Flat / Sales</button>
+            <button onClick={() => setTaxMode('INCOME')} className={`sov-chip flex-1 ${taxMode === 'INCOME' ? 'sov-chip-active' : ''}`}>Income</button>
+            <button onClick={() => setTaxMode('FLAT')} className={`sov-chip flex-1 ${taxMode === 'FLAT' ? 'sov-chip-active' : ''}`}>Flat / sales</button>
           </div>
 
           {taxMode === 'INCOME' ? (
             <div className="space-y-4 animate-fadeIn">
               <div className="bg-zinc-900/80 backdrop-blur border border-zinc-800 p-5 rounded-3xl shadow-xl space-y-4">
-                <h3 className="text-xs font-bold theme-accent-text uppercase tracking-widest">Gross Income</h3>
+                <h3 className="text-sm font-semibold theme-accent-text">Gross income</h3>
                 <div className="relative">
                   <span className="absolute left-4 top-4 text-zinc-500 font-mono font-bold">$</span>
                   <input type="number" value={income} onChange={(e) => setIncome(e.target.value)} placeholder="0.00" className="w-full bg-black border border-zinc-800 rounded-xl pl-8 pr-4 py-4 text-sm text-white font-mono focus:outline-none shadow-inner" />
@@ -213,18 +218,18 @@ export function StealthCalc({ onNavigate }) {
                 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <span className="text-[10px] font-bold text-zinc-500 uppercase mb-1 block">Est. Federal (%)</span>
+                    <span className="text-xs font-medium text-zinc-400 mb-1 block">Federal %</span>
                     <input type="number" value={fedRate} onChange={(e) => setFedRate(e.target.value)} className="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-xs text-white font-mono focus:outline-none shadow-inner" />
                   </div>
                   <div>
-                    <span className="text-[10px] font-bold text-zinc-500 uppercase mb-1 block">Est. State (%)</span>
+                    <span className="text-xs font-medium text-zinc-400 mb-1 block">State %</span>
                     <input type="number" value={stateRate} onChange={(e) => setStateRate(e.target.value)} className="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-xs text-white font-mono focus:outline-none shadow-inner" />
                   </div>
                 </div>
               </div>
 
               <div className="bg-black/80 border border-zinc-800 p-6 rounded-3xl space-y-4 shadow-inner">
-                <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-widest border-b border-zinc-800 pb-2">Net Take-Home Yield</h3>
+                <h3 className="text-sm font-semibold text-zinc-300 border-b border-zinc-800 pb-2">Take-home pay</h3>
                 <div className="flex justify-between font-mono text-xs"><span className="text-zinc-500">Gross:</span><span className="text-zinc-300">${incomeTaxData.gross.toFixed(2)}</span></div>
                 <div className="flex justify-between font-mono text-xs"><span className="text-red-400">Fed Deduction:</span><span className="text-red-400">-${incomeTaxData.fed.toFixed(2)}</span></div>
                 <div className="flex justify-between font-mono text-xs"><span className="text-red-400">State Deduction:</span><span className="text-red-400">-${incomeTaxData.state.toFixed(2)}</span></div>
@@ -236,14 +241,14 @@ export function StealthCalc({ onNavigate }) {
               <div className="bg-zinc-900/80 backdrop-blur border border-zinc-800 p-5 rounded-3xl shadow-xl space-y-4">
                 <div className="grid grid-cols-3 gap-4">
                   <div className="col-span-2">
-                    <h3 className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-2">Base Amount</h3>
+                    <h3 className="text-xs font-medium text-zinc-400 mb-2">Amount</h3>
                     <div className="relative">
                       <span className="absolute left-4 top-3.5 text-zinc-500 font-mono font-bold">$</span>
                       <input type="number" value={basicAmount} onChange={(e) => setBasicAmount(e.target.value)} placeholder="0.00" className="w-full bg-black border border-zinc-800 rounded-xl pl-8 pr-4 py-3 text-sm text-white font-mono focus:outline-none shadow-inner" />
                     </div>
                   </div>
                   <div className="col-span-1">
-                    <h3 className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-2">Rate (%)</h3>
+                    <h3 className="text-xs font-medium text-zinc-400 mb-2">Rate %</h3>
                     <div className="relative">
                       <input type="number" value={basicRate} onChange={(e) => setBasicRate(e.target.value)} placeholder="0.0" className="w-full bg-black border border-zinc-800 rounded-xl pr-6 pl-3 py-3 text-sm text-white font-mono focus:outline-none shadow-inner text-right" />
                       <span className="absolute right-3 top-3.5 text-zinc-500 font-mono font-bold">%</span>
@@ -253,13 +258,13 @@ export function StealthCalc({ onNavigate }) {
               </div>
 
               <div className="bg-black/80 border border-zinc-800 p-6 rounded-3xl space-y-4 shadow-inner">
-                <div className="flex justify-between font-mono text-xs border-b border-zinc-800 pb-3"><span className="text-zinc-500">Calculated Tax Amount:</span><span className="text-zinc-300">${flatTaxData.taxAmount.toFixed(2)}</span></div>
-                <div className="flex justify-between font-mono text-sm font-bold items-center">
-                  <span className="text-emerald-400 uppercase tracking-widest text-[10px]">Add (+)</span>
+                <div className="flex justify-between font-mono text-xs border-b border-zinc-800 pb-3"><span className="text-zinc-500">Tax amount:</span><span className="text-zinc-300">${flatTaxData.taxAmount.toFixed(2)}</span></div>
+                <div className="flex justify-between font-mono text-sm font-semibold items-center">
+                  <span className="text-emerald-400 text-[11px]">Add (+)</span>
                   <span className="text-white">${flatTaxData.plusTax.toFixed(2)}</span>
                 </div>
-                <div className="flex justify-between font-mono text-sm font-bold items-center">
-                  <span className="text-red-400 uppercase tracking-widest text-[10px]">Subtract (-)</span>
+                <div className="flex justify-between font-mono text-sm font-semibold items-center">
+                  <span className="text-red-400 text-[11px]">Subtract (−)</span>
                   <span className="text-white">${flatTaxData.minusTax.toFixed(2)}</span>
                 </div>
               </div>
@@ -270,9 +275,9 @@ export function StealthCalc({ onNavigate }) {
 
       {activeTab !== 'TAX' && (
         <div className="shrink-0 mt-4 theme-glass-panel backdrop-blur border border-[var(--glass-border)] p-4 rounded-3xl shadow-lg">
-          <h4 className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-1 flex items-center gap-2"><span>ℹ️</span> Module Info & Disclaimers</h4>
-          <p className="text-[9px] text-zinc-500 font-mono leading-relaxed text-justify">
-            The Stealth Calculator provides standard offline mathematical evaluations. Calculations and timesheet data execute in isolated local RAM and are not retained in persistent storage.
+          <h4 className="text-xs font-medium text-zinc-400 mb-1">About</h4>
+          <p className="text-[11px] text-zinc-500 leading-relaxed">
+            Everything runs in the moment. Calculations aren't saved anywhere unless you note them down yourself.
           </p>
         </div>
       )}

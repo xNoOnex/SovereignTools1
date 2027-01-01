@@ -102,21 +102,21 @@ useEffect(() => {
       
       <div className="border-b border-zinc-900 pb-3 pt-2 shrink-0 flex justify-between items-center">
         <div>
-          <h2 className="text-xl font-black text-white flex items-center gap-2"><span className="text-2xl drop-shadow">📡</span> Encrypted Comms</h2>
-          <p className="text-xs text-zinc-400 mt-1">True serverless WebRTC local mesh.</p>
+          <h2 className="text-xl font-semibold text-white flex items-center gap-2"><span className="text-2xl">📡</span> Comm Link</h2>
+          <p className="text-xs text-zinc-400 mt-1">Peer-to-peer chat, no server needed</p>
         </div>
         {status === 'CONNECTED' && (
           <button onClick={disconnect} className="sov-btn sov-btn-danger sov-btn-sm">
-            Sever Mesh
+            Disconnect
           </button>
         )}
       </div>
 
             {/* Gossip Sync Terminal */}
             <div className="border border-indigo-900/50 bg-indigo-950/20 rounded-2xl p-4 shadow-lg shrink-0 mt-4">
-                <h3 className="text-xs font-black text-indigo-400 uppercase tracking-widest mb-2 flex items-center justify-between">
-                   <span className="flex items-center gap-2"><span>📡</span> Background Sync Engine</span>
-                   {meshConnected ? <span className="text-emerald-500">LINKED</span> : <span className="text-zinc-500">IDLE</span>}
+                <h3 className="text-sm font-semibold text-indigo-400 mb-2 flex items-center justify-between">
+                   <span className="flex items-center gap-2"><span>📡</span> Sync log</span>
+                   {meshConnected ? <span className="text-emerald-400 text-xs">Linked</span> : <span className="text-zinc-500 text-xs">Idle</span>}
                 </h3>
                 <div className="bg-black border border-zinc-800 rounded-lg p-3 h-24 overflow-y-auto font-mono text-[9px] text-emerald-400 flex flex-col justify-end">
                     {syncLogs.length === 0 ? (
@@ -129,12 +129,12 @@ useEffect(() => {
         
 
       <div className="flex justify-center shrink-0">
-        <span className={`text-[10px] font-bold px-3 py-1.5 rounded-xl uppercase tracking-widest shadow-inner border ${
+        <span className={`text-[11px] font-medium px-3 py-1.5 rounded-full shadow-inner border ${
           status === 'CONNECTED' ? 'bg-emerald-950/40 text-emerald-400 border-emerald-900/50' : 
           status.includes('GENERATING') ? 'bg-amber-950/40 text-amber-400 border-amber-900/50 animate-pulse' : 
           'bg-zinc-900/80 text-zinc-500 border-zinc-800'
         }`}>
-          STATUS: {status}
+          {status === 'CONNECTED' ? 'Connected' : status.includes('GENERATING') ? 'Generating…' : 'Disconnected'}
         </span>
       </div>
 
@@ -142,10 +142,10 @@ useEffect(() => {
         <div className="flex-1 space-y-5 overflow-y-auto pt-2">
           
           <div className="bg-zinc-900/80 backdrop-blur border border-zinc-800 p-5 rounded-3xl shadow-xl space-y-4">
-            <h3 className="text-xs font-bold theme-accent-text uppercase tracking-widest flex items-center gap-2"><span>1️⃣</span> INITIALIZE</h3>
-            <p className="text-[10px] text-zinc-400 font-mono">Generate a local Session Description Protocol (SDP) block to act as the host for this mesh session.</p>
+            <h3 className="text-sm font-semibold theme-accent-text flex items-center gap-2"><span>1️⃣</span> Create the offer</h3>
+            <p className="text-xs text-zinc-400">Generate a code the other device will need.</p>
             <button onClick={createOffer} className="sov-btn sov-btn-primary sov-btn-block sov-btn-lg">
-              Generate Local Host Offer
+              Create offer
             </button>
             
             {localSDP && (
@@ -160,11 +160,11 @@ useEffect(() => {
           </div>
 
           <div className="bg-zinc-900/80 backdrop-blur border border-zinc-800 p-5 rounded-3xl shadow-xl space-y-4">
-            <h3 className="text-xs font-bold theme-accent-text uppercase tracking-widest flex items-center gap-2"><span>2️⃣</span> CONNECT</h3>
-            <p className="text-[10px] text-zinc-400 font-mono">Paste the remote peer's SDP handshake payload below to establish the encrypted tunnel.</p>
-            <textarea value={tempRemoteSDP} onChange={(e) => setTempRemoteSDP(e.target.value)} placeholder="Paste remote SDP block here..." className="w-full bg-black/60 border border-zinc-800 rounded-xl p-3 text-[8px] text-emerald-400 font-mono h-24 focus:outline-none shadow-inner placeholder-zinc-700" />
+            <h3 className="text-sm font-semibold theme-accent-text flex items-center gap-2"><span>2️⃣</span> Paste their code</h3>
+            <p className="text-xs text-zinc-400">Paste the code the other device generated.</p>
+            <textarea value={tempRemoteSDP} onChange={(e) => setTempRemoteSDP(e.target.value)} placeholder="Paste the code here" className="w-full bg-black/60 border border-zinc-800 rounded-xl p-3 text-[10px] text-emerald-400 font-mono h-24 focus:outline-none shadow-inner placeholder-zinc-700" />
             <button onClick={() => acceptRemoteSDP(tempRemoteSDP)} className="sov-btn sov-btn-secondary sov-btn-block sov-btn-lg">
-              Accept Remote Handshake
+              Connect
             </button>
           </div>
 
@@ -172,12 +172,12 @@ useEffect(() => {
 
             {/* Layer 1: BLE Scout Engine */}
             <div className="border border-blue-900/50 bg-blue-950/20 rounded-2xl p-4 shadow-lg shrink-0 mb-4 mt-2">
-                <h3 className="text-xs font-black text-blue-400 uppercase tracking-widest mb-2 flex items-center justify-between">
-                   <span className="flex items-center gap-2"><span>📡</span> BLE Scout (Layer 1)</span>
+                <h3 className="text-sm font-semibold text-blue-400 mb-2 flex items-center justify-between">
+                   <span className="flex items-center gap-2"><span>📡</span> Bluetooth scout</span>
                    {bleActive && <span className="flex h-2 w-2 relative"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span><span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span></span>}
                 </h3>
-                <p className="text-[11px] text-blue-200/70 mb-4 leading-relaxed font-sans">
-                   Deploy a low-energy background scanner to silently ping nearby peers (30ft) and blindly swap encrypted Swarm ledgers without Wi-Fi.
+                <p className="text-xs text-blue-200/70 mb-4 leading-relaxed">
+                   Scans for nearby peers and swaps encrypted messages without Wi-Fi.
                 </p>
                 <div className="flex gap-2 mt-3">
                    <button 
@@ -185,8 +185,8 @@ useEffect(() => {
                           setBleActive(true); 
                           await BleScout.deployScout(logSync); 
                       }} 
-                      className="sov-btn flex-1 bg-blue-900/60 border-blue-500/50 text-blue-400 hover:bg-blue-500 hover:text-black">
-                      DEPLOY SCOUT
+                      className="sov-btn flex-1 bg-blue-900/60 border-blue-500/50 text-blue-300 hover:bg-blue-500 hover:text-black">
+                      Scan
                    </button>
                    <button 
                       onClick={async () => { 
@@ -194,39 +194,39 @@ useEffect(() => {
                           await BleScout.killScout(logSync); 
                       }} 
                       className="sov-btn sov-btn-secondary flex-1">
-                      RECALL
+                      Stop
                    </button>
                 </div>
             </div>
         
         <div className="mb-4 space-y-4">
             <div className="border border-emerald-900/50 bg-emerald-950/20 rounded-2xl p-4 shadow-lg shrink-0">
-                <h3 className="text-xs font-black text-emerald-400 uppercase tracking-widest mb-2 flex items-center gap-2">
-                   <span>📡</span> Hardware Mesh Engine {apActive && <span className="ml-auto flex h-2 w-2 relative mr-1"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span><span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span></span>}
+                <h3 className="text-sm font-semibold text-emerald-400 mb-2 flex items-center gap-2">
+                   <span>📡</span> Local hotspot {apActive && <span className="ml-auto flex h-2 w-2 relative mr-1"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span><span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span></span>}
                 </h3>
-                <p className="text-[11px] text-emerald-200/70 mb-4 leading-relaxed font-sans">
-                   Force this device's WLAN hardware into Master mode to broadcast an isolated, off-grid network. Peers can join this darknet to perform WebRTC handshakes anywhere on Earth.
+                <p className="text-xs text-emerald-200/70 mb-4 leading-relaxed">
+                   Turn this device into a Wi-Fi network with no internet. Other devices join it to exchange codes directly.
                 </p>
                 <div className="flex gap-2 mt-3">
                    <button 
                       onClick={() => { console.log("cmd connectivity start-tethering wifi"); setApActive(true); }} 
-                      className="sov-btn flex-1 bg-emerald-900/60 border-emerald-500/50 text-emerald-400 hover:bg-emerald-500 hover:text-black">
-                      START DARKNET A.P.
+                      className="sov-btn flex-1 bg-emerald-900/60 border-emerald-500/50 text-emerald-300 hover:bg-emerald-500 hover:text-black">
+                      Start hotspot
                    </button>
                    <button 
                       onClick={() => { console.log("cmd connectivity stop-tethering wifi"); setApActive(false); }} 
                       className="sov-btn sov-btn-secondary flex-1">
-                      KILL A.P.
+                      Stop
                    </button>
                 </div>
             </div>
 
             <div className="border border-indigo-900/50 bg-indigo-950/20 rounded-2xl p-4 shadow-lg shrink-0">
-                <h3 className="text-xs font-black text-indigo-400 uppercase tracking-widest mb-2 flex items-center gap-2">
-                   <span>📷</span> Optical Sync (QR)
+                <h3 className="text-sm font-semibold text-indigo-400 mb-2 flex items-center gap-2">
+                   <span>📷</span> QR code
                 </h3>
-                <p className="text-[11px] text-indigo-200/70 mb-3 leading-relaxed font-sans">
-                   Paste your generated handshake code below to instantly convert it into a QR payload for optical transfer.
+                <p className="text-xs text-indigo-200/70 mb-3 leading-relaxed">
+                   Turn your code into a scannable QR.
                 </p>
                 <textarea 
                     value={qrSyncData} 
@@ -237,7 +237,7 @@ useEffect(() => {
                 {qrSyncData && (
                     <div className="flex flex-col items-center justify-center p-4 bg-white rounded-xl shadow-inner mx-auto w-fit mt-2">
                         <QRCodeSVG value={qrSyncData} size={280} level="H" includeMargin={true} className="bg-white p-2 rounded-xl shadow-[0_0_20px_rgba(16,185,129,0.5)]" />
-                        <span className="text-[9px] text-zinc-500 font-black tracking-widest mt-2 uppercase">Scan to Copy</span>
+                        <span className="text-[11px] text-zinc-500 mt-2">Scan to copy</span>
                     </div>
                 )}
             </div>
@@ -252,7 +252,7 @@ useEffect(() => {
             {messages.length === 0 ? (
               <div className="flex-1 flex flex-col items-center justify-center text-center opacity-50 space-y-3">
                 <span className="text-4xl">🔐</span>
-                <p className="text-[10px] font-mono text-zinc-400 uppercase tracking-widest">P2P Mesh Established<br/>End-to-End Encrypted</p>
+                <p className="text-xs text-zinc-400">Connected. Messages are encrypted end-to-end.</p>
               </div>
             ) : (
               messages.map((m, idx) => (
@@ -270,16 +270,16 @@ useEffect(() => {
           </div>
           
           <form onSubmit={handleSend} className="flex gap-2 shrink-0 pt-2">
-            <input type="text" value={inputMsg} onChange={(e) => setInputMsg(e.target.value)} placeholder="Type P2P payload..." className="flex-1 bg-zinc-900/90 backdrop-blur border border-zinc-800 rounded-2xl px-5 py-4 text-xs text-white font-mono focus:outline-none shadow-inner placeholder-zinc-600" />
-            <button type="submit" disabled={!inputMsg.trim()} className="sov-btn sov-btn-primary">SEND</button>
+            <input type="text" value={inputMsg} onChange={(e) => setInputMsg(e.target.value)} placeholder="Type a message…" className="flex-1 bg-zinc-900/90 backdrop-blur border border-zinc-800 rounded-2xl px-5 py-4 text-xs text-white focus:outline-none shadow-inner placeholder-zinc-600" />
+            <button type="submit" disabled={!inputMsg.trim()} className="sov-btn sov-btn-primary">Send</button>
           </form>
         </>
       )}
 
       <div className="shrink-0 mt-4 bg-zinc-900/50 backdrop-blur border border-zinc-800 p-4 rounded-3xl shadow-lg">
-        <h4 className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-1 flex items-center gap-2"><span>ℹ️</span> Module Info & Disclaimers</h4>
-        <p className="text-[9px] text-zinc-500 font-mono leading-relaxed text-justify">
-          Encrypted Comms operates via manual WebRTC Session Description Protocol (SDP) exchanges. It bypasses external signaling servers entirely, requiring manual out-of-band exchange of SDP blocks to initiate a direct, peer-to-peer local mesh network.
+        <h4 className="text-sm font-semibold text-zinc-300 mb-1 flex items-center gap-2"><span>ℹ️</span> About</h4>
+        <p className="text-xs text-zinc-500 leading-relaxed">
+          Both devices trade small SDP blocks out of band — copy and paste, or scan the QR. No server is involved at any point.
         </p>
       </div>
 

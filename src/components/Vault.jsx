@@ -43,7 +43,7 @@ export function Vault({ onNavigate }) {
   };
 
   const saveCredential = () => {
-    if (!draftTitle || !draftPass) return alert("Title and Password required.");
+    if (!draftTitle || !draftPass) return alert("Add a name and a password first.");
     const newCred = {
       id: Date.now(),
       title: draftTitle,
@@ -70,8 +70,8 @@ export function Vault({ onNavigate }) {
     <div className="p-4 space-y-6 max-w-2xl mx-auto pb-32 select-none font-sans text-white min-h-screen relative z-10 animate-fadeIn">
       
       <div className="border-b border-zinc-900 pb-3 pt-2 shrink-0">
-        <h2 className="text-2xl font-black text-white flex items-center gap-3"><span className="text-3xl drop-shadow">🔐</span> Vault</h2>
-        <p className="text-xs text-zinc-400 mt-2">Local credential manager.</p>
+        <h2 className="text-xl font-semibold text-white flex items-center gap-3"><span className="text-3xl">🔐</span> Vault</h2>
+        <p className="text-xs text-zinc-400 mt-1">Passwords and credentials, stored locally.</p>
       </div>
 
       {/* GENERATOR MODULE */}
@@ -97,8 +97,8 @@ export function Vault({ onNavigate }) {
 
         <div>
           <div className="flex justify-between items-center mb-2">
-            <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">Length</span>
-            <span className="text-xs theme-accent-text font-mono font-bold">{genLen} Chars</span>
+            <span className="text-xs font-medium text-zinc-400">Length</span>
+            <span className="text-xs theme-accent-text font-mono font-semibold">{genLen} chars</span>
           </div>
           <input type="range" min="8" max="64" value={genLen} onChange={e => setGenLen(e.target.value)} className="w-full accent-[var(--accent-text)] h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer" />
         </div>
@@ -114,14 +114,14 @@ export function Vault({ onNavigate }) {
             onClick={() => { if(generatedPass !== '...') setDraftPass(generatedPass); }} 
             className="sov-btn sov-btn-secondary sov-btn-sm shrink-0"
           >
-            Auto-Fill ↓
+            Use this
           </button>
         </div>
       </div>
 
       {/* DRAFT CREDENTIAL MODULE */}
       <div className="bg-black/60 border border-zinc-800 p-5 rounded-3xl space-y-3 shadow-inner">
-        <h3 className="text-[10px] font-bold theme-accent-text uppercase tracking-widest mb-2 flex items-center gap-2"><span>🗄️</span> Add Credential</h3>
+        <h3 className="text-sm font-semibold theme-accent-text mb-2 flex items-center gap-2"><span>🗄️</span> New credential</h3>
         
         <input type="text" value={draftTitle} onChange={e => setDraftTitle(e.target.value)} placeholder="Title / Service (e.g., ProtonMail)" className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-4 text-xs text-white font-mono focus:outline-none focus:border-[var(--accent-text)] transition-colors" />
         
@@ -134,15 +134,15 @@ export function Vault({ onNavigate }) {
           <input type={showPass ? "text" : "password"} value={draftPass} onChange={e => setDraftPass(e.target.value)} placeholder="Password" className="flex-1 bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-4 text-xs text-white font-mono focus:outline-none focus:border-[var(--accent-text)] transition-colors" />
         </div>
 
-        <button onClick={saveCredential} className="sov-btn sov-btn-secondary sov-btn-block sov-btn-lg mt-2">
-          Save Credential
+        <button onClick={saveCredential} className="sov-btn sov-btn-primary sov-btn-block sov-btn-lg mt-2">
+          Save
         </button>
       </div>
 
       {/* SAVED VAULT LIST */}
       <div className="space-y-3">
         {vaultData.length === 0 ? (
-          <div className="text-center text-zinc-600 font-mono text-xs py-10 bg-black/40 rounded-3xl border border-zinc-900">Vault is empty.</div>
+          <div className="text-center text-zinc-500 text-xs py-10 bg-black/40 rounded-3xl border border-zinc-900">Vault is empty.</div>
         ) : (
           vaultData.map(cred => (
             <div key={cred.id} className="bg-zinc-900/80 backdrop-blur border border-zinc-800 p-4 rounded-2xl flex flex-col gap-3 shadow hover:border-zinc-700 transition-colors">
@@ -153,13 +153,13 @@ export function Vault({ onNavigate }) {
               
               <div className="space-y-2">
                 <div className="flex justify-between items-center bg-black p-3 rounded-xl border border-zinc-800">
-                  <span className="text-[10px] text-zinc-500 font-mono uppercase tracking-widest w-16">USER</span>
-                  <span className="text-xs text-white font-mono truncate flex-1 text-right mr-3">{cred.user || 'N/A'}</span>
+                  <span className="text-[11px] text-zinc-500 font-medium w-12">User</span>
+                  <span className="text-xs text-white font-mono truncate flex-1 text-right mr-3">{cred.user || '—'}</span>
                   <button onClick={() => copyToClipboard(cred.user)} className="text-zinc-400 active:scale-95">📋</button>
                 </div>
                 
                 <div className="flex justify-between items-center bg-black p-3 rounded-xl border border-zinc-800">
-                  <span className="text-[10px] text-zinc-500 font-mono uppercase tracking-widest w-16">PASS</span>
+                  <span className="text-[11px] text-zinc-500 font-medium w-12">Pass</span>
                   <span className="text-xs text-zinc-300 font-mono truncate flex-1 text-right mr-3 tracking-widest">••••••••</span>
                   <button onClick={() => copyToClipboard(cred.pass)} className="text-zinc-400 active:scale-95">📋</button>
                 </div>

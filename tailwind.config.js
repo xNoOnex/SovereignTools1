@@ -8,6 +8,7 @@ export default {
     extend: {
       animation: {
         fadeIn: 'fadeIn 0.3s ease-out',
+        'fade-in': 'fadeIn 0.3s ease-out',
         shake: 'shake 0.4s cubic-bezier(.36,.07,.19,.97) both',
       },
       keyframes: {

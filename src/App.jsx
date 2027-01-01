@@ -133,23 +133,9 @@ function AppContent() {
   
   const { mode, accentColor, textSize, setAccentColor, setMode, setTextSize } = useSettings();
 
-  useEffect(() => {
-    document.documentElement.className = `theme-${accentColor} text-scale-${textSize}`;
-    
-    // Dynamic Wallpaper Engine
-    const bgImages = {
-      cyan: 'url(https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=1080&auto=format&fit=crop)',
-      emerald: 'url(https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?q=80&w=1080&auto=format&fit=crop)',
-      amber: 'url(https://images.unsplash.com/photo-1614064016629-8798cb3d77ad?q=80&w=1080&auto=format&fit=crop)',
-      purple: 'url(https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=1080&auto=format&fit=crop)',
-      rose: 'url(https://images.unsplash.com/photo-1618044733300-9472054094ee?q=80&w=1080&auto=format&fit=crop)'
-    };
-    
-    document.body.style.backgroundImage = `linear-gradient(to bottom, rgba(0,0,0,0.8), rgba(0,0,0,0.95)), ${bgImages[accentColor] || bgImages.cyan}`;
-    document.body.style.backgroundSize = 'cover';
-    document.body.style.backgroundPosition = 'center';
-    document.body.style.backgroundAttachment = 'fixed';
-  }, [accentColor, textSize]);
+  // Theme and text scale are applied by SettingsContext via the data-theme and
+  // data-text-scale attributes. The background gradient lives in index.css so
+  // the app never reaches out to the network for wallpapers.
 
   const navigateTo = (screen) => {
     setCurrentScreen(screen);
@@ -198,12 +184,19 @@ function AppContent() {
   return (
       <div className="min-h-screen text-white font-sans select-none pb-24 relative z-10">
       
-      <div className="flex justify-between items-center p-4 border-b border-zinc-900 bg-black/90 backdrop-blur sticky top-0 z-40">
-        <div className="flex items-center gap-2">
-          <h1 onClick={triggerDevUnlock} className="font-bold text-white uppercase tracking-widest cursor-pointer select-none">SOVEREIGN TOOLS</h1>
-          <span className="text-[9px] font-bold theme-accent-badge px-2 py-0.5 rounded-full uppercase">{mode}</span>
+      <div className="flex justify-between items-center gap-3 px-4 py-3 border-b border-zinc-900 bg-black/90 backdrop-blur sticky top-0 z-40">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <h1
+            onClick={triggerDevUnlock}
+            className="font-semibold text-white text-[17px] tracking-tight cursor-pointer select-none truncate"
+          >
+            Sovereign Tools
+          </h1>
+          <span className="text-[10px] font-semibold theme-accent-badge px-2.5 py-0.5 rounded-full shrink-0">
+            {mode === "EXPERT" ? "Expert" : "Basic"}
+          </span>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 shrink-0">
           <button onClick={() => setShowSettings(true)} className="sov-btn sov-btn-ghost sov-btn-sm">
             <span className="text-base leading-none">⚙️</span> Settings
           </button>
@@ -279,9 +272,9 @@ function AppContent() {
                       <span className="text-2xl animate-pulse text-cyan-400">{isPlaying ? '🔊' : '🎵'}</span>
                   </div>
                   <div className="truncate flex-1">
-                     <span className="text-[10px] font-black text-cyan-500 uppercase tracking-widest block mb-1">Now Playing</span>
+                     <span className="text-[10px] font-semibold text-cyan-400 block mb-0.5">Now playing</span>
                      <button onClick={closePlayer} className="absolute top-2 right-3 text-zinc-400 hover:text-white text-xs font-black p-1 rounded-full bg-black/60 border border-zinc-800 active:scale-90 z-20">✕</button>
-                     <span className="text-sm font-bold text-white truncate block">{currentTrack.name || 'Unknown Track'}</span>
+                     <span className="text-sm font-semibold text-white truncate block">{currentTrack.name || 'Unknown track'}</span>
                   </div>
                </div>
                <div className="flex justify-between items-center px-2 mt-1">
@@ -306,18 +299,6 @@ function AppContent() {
 }
 
 export default function App() {
-
-  const [devTaps, setDevTaps] = React.useState(0);
-  const handleDevTap = () => {
-    if (devTaps + 1 >= 4) {
-      localStorage.setItem("sovereign_dev_mode", "true");
-      alert("🔓 Developer Mode Unlocked! Screenshot controls active in Settings.");
-      setDevTaps(0);
-    } else {
-      setDevTaps(prev => prev + 1);
-    }
-  };
-
   return (
     <SettingsProvider>
       <StorageProvider>

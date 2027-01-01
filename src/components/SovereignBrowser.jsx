@@ -232,22 +232,22 @@ export function SovereignBrowser({ onNavigate }) {
             {!isUnlocked ? (
                 <div className="flex flex-col items-center justify-center h-full p-6 animate-fadeIn">
                     <span className="text-4xl mb-4">🌐</span>
-                    <h1 className="text-2xl font-black text-white tracking-tight mb-6">Initialize Browser</h1>
+                    <h1 className="text-xl font-semibold text-white mb-6">Unlock browser</h1>
                     <div className="flex items-center gap-2 bg-zinc-950 p-2 rounded-xl border border-cyan-900/50 shadow-inner w-full max-w-sm">
                         <span className="text-lg pl-2">🔑</span>
-                        <input type="password" value={vaultKey} onChange={(e) => setVaultKey(e.target.value)} placeholder="Vault Key..." className="flex-grow bg-transparent text-sm font-mono text-cyan-400 focus:outline-none placeholder:text-zinc-600 px-2" />
-                        <button onClick={unlockVault} className="sov-btn sov-btn-sm bg-cyan-900/30 text-cyan-400 border-cyan-900/50">UNLOCK</button>
+                        <input type="password" value={vaultKey} onChange={(e) => setVaultKey(e.target.value)} placeholder="Vault key" className="flex-grow bg-transparent text-sm font-mono text-cyan-400 focus:outline-none placeholder:text-zinc-600 px-2" />
+                        <button onClick={unlockVault} className="sov-btn sov-btn-sm bg-cyan-900/30 text-cyan-400 border-cyan-900/50">Unlock</button>
                     </div>
                 </div>
             ) : (
                 <div className="flex flex-col h-full w-full animate-fadeIn p-4 overflow-y-auto">
                     
                     <div className="flex justify-between items-center mb-6 border-b border-zinc-800 pb-4">
-                        <h2 className="text-xl font-black text-white tracking-tight">Stealth<span className="text-cyan-500">Dashboard</span></h2>
+                        <h2 className="text-xl font-semibold text-white">Browser</h2>
                         <button onClick={() => onNavigate('home')} className="sov-btn sov-btn-danger sov-btn-sm">Exit</button>
                     </div>
 
-                    <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-3">Active Tabs</h3>
+                    <h3 className="text-sm font-semibold text-zinc-300 mb-3">Tabs</h3>
                     <div className="grid grid-cols-2 gap-3 mb-8">
                         {tabs.map(tab => (
                             <div key={tab.id} className={`bg-zinc-900 border rounded-xl flex flex-col overflow-hidden relative shadow-lg ${tab.id === activeTabId ? 'border-cyan-500 shadow-[0_0_15px_rgba(6,182,212,0.15)]' : 'border-zinc-800'}`}>
@@ -262,11 +262,11 @@ export function SovereignBrowser({ onNavigate }) {
                         ))}
                         <button onClick={createNewTab} className="sov-tile items-center justify-center text-center">
                             <span className="text-3xl text-zinc-500">+</span>
-                            <span className="sov-tile-label text-xs">NEW TAB</span>
+                            <span className="sov-tile-label text-xs">New tab</span>
                         </button>
                     </div>
 
-                    <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-3">Vaulted Sites</h3>
+                    <h3 className="text-sm font-semibold text-zinc-300 mb-3">Saved sites</h3>
                     <div className="flex flex-col gap-2 mb-8">
                         {bookmarks.length === 0 ? (
                             <div className="text-center text-xs font-mono text-zinc-600 py-6 bg-zinc-900/30 rounded-xl border border-zinc-800 border-dashed">No secure bookmarks saved.</div>
@@ -277,23 +277,23 @@ export function SovereignBrowser({ onNavigate }) {
                         )}
                     </div>
 
-                    <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-3">Engine Config</h3>
+                    <h3 className="text-sm font-semibold text-zinc-300 mb-3">Settings</h3>
                     <div className="bg-zinc-900 rounded-xl border border-zinc-800 p-4 flex flex-col gap-5">
                         <div className="flex items-center justify-between">
                             <div className="flex flex-col">
-                                <span className="text-xs font-bold uppercase tracking-widest text-cyan-400">🌊 Streaming Mode</span>
-                                <span className="text-[9px] text-zinc-500 font-mono uppercase mt-0.5">AES Chunking for large files</span>
+                                <span className="text-sm font-medium text-cyan-400">Streaming mode</span>
+                                <span className="text-[11px] text-zinc-500 mt-0.5">Chunks files instead of loading them whole</span>
                             </div>
                             <input type="checkbox" checked={lowRamMode} onChange={() => setLowRamMode(!lowRamMode)} className="w-5 h-5 accent-cyan-500" />
                         </div>
                         <div className="h-px bg-zinc-800 w-full" />
                         <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold uppercase tracking-widest text-zinc-400">🔥 Auto-Nuke Session</span>
+                            <span className="text-sm font-medium text-zinc-300">Clear session on exit</span>
                             <input type="checkbox" checked={autoNuke} onChange={() => setAutoNuke(!autoNuke)} className="w-5 h-5 accent-rose-600" />
                         </div>
                         <div className="flex flex-col gap-3">
                             <div className="flex items-center justify-between">
-                                <span className="text-xs font-bold uppercase tracking-widest text-zinc-400">🛡️ SOCKS5 Proxy</span>
+                                <span className="text-sm font-medium text-zinc-300">SOCKS5 proxy</span>
                                 <input type="checkbox" checked={proxyEnabled} onChange={() => setProxyEnabled(!proxyEnabled)} className="w-5 h-5 accent-emerald-500" />
                             </div>
                             {proxyEnabled && (

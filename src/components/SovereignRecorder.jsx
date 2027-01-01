@@ -121,10 +121,10 @@ export function SovereignRecorder({ onNavigate }) {
       <div className="border-b border-rose-900/50 pb-4 shrink-0 flex flex-col gap-3">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-xl font-black flex items-center gap-2 uppercase tracking-widest text-rose-500"><span className="text-2xl">🎙️</span> Stealth Recorder</h2>
-            <p className="text-[10px] font-mono text-zinc-500">AES-256 GCM Encrypted Storage</p>
+            <h2 className="text-xl font-semibold flex items-center gap-2 text-rose-400"><span className="text-2xl">🎙️</span> Recorder</h2>
+            <p className="text-[11px] text-zinc-500">Encrypted voice notes</p>
           </div>
-          <button onClick={() => onNavigate('home')} className="sov-btn sov-btn-secondary sov-btn-sm">EXIT</button>
+          <button onClick={() => onNavigate('home')} className="sov-btn sov-btn-secondary sov-btn-sm">Exit</button>
         </div>
         <div className="flex items-center gap-2 bg-zinc-950 p-2 rounded-lg border border-rose-900/30 shadow-inner">
           <span className="text-lg pl-1">🔑</span>
@@ -133,8 +133,8 @@ export function SovereignRecorder({ onNavigate }) {
       </div>
 
       <div className="flex gap-2 shrink-0">
-        <button onClick={() => setView('record')} className={`sov-chip flex-1 ${view === 'record' ? 'sov-chip-active' : ''}`}>RECORD</button>
-        <button onClick={() => setView('archive')} className={`sov-chip flex-1 ${view === 'archive' ? 'sov-chip-active' : ''}`}>ARCHIVES</button>
+        <button onClick={() => setView('record')} className={`sov-chip flex-1 ${view === 'record' ? 'sov-chip-active' : ''}`}>Record</button>
+        <button onClick={() => setView('archive')} className={`sov-chip flex-1 ${view === 'archive' ? 'sov-chip-active' : ''}`}>Archives</button>
       </div>
 
       {view === 'record' && (
@@ -149,14 +149,14 @@ export function SovereignRecorder({ onNavigate }) {
       {view === 'archive' && (
         <div className="flex flex-col gap-3 flex-grow overflow-y-auto pb-10">
            {records.length === 0 ? (
-              <div className="text-center text-xs font-mono text-zinc-600 py-10">No encrypted archives found.</div>
+              <div className="text-center text-xs text-zinc-500 py-10">No recordings yet.</div>
            ) : (
              records.map((rec, idx) => (
                 <div key={idx} className="p-4 border border-zinc-800 rounded-xl bg-zinc-950 flex flex-col gap-3 shadow-md">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-mono text-zinc-400 truncate pr-4">🔒 {rec.name}</span>
                     <button onClick={() => unlockAndPlay(rec)} className="sov-btn sov-btn-sm bg-rose-900/30 text-rose-400 border-rose-900/50">
-                      {isDecrypting && activePlayback.name === rec.name ? 'DECRYPTING...' : 'UNLOCK'}
+                      {isDecrypting && activePlayback.name === rec.name ? 'Decrypting…' : 'Unlock'}
                     </button>
                   </div>
                   {activePlayback.name === rec.name && activePlayback.url && (

@@ -332,8 +332,8 @@ export function SovereignCamera({ onNavigate, navigateTo, onScanSuccess, forcedM
       {isEncrypting && (
         <div className="fixed inset-0 z-[99999] bg-black/90 backdrop-blur-xl flex flex-col items-center justify-center">
            <div className="w-16 h-16 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin mb-6"></div>
-           <h2 className="text-emerald-500 font-black tracking-[0.2em] uppercase text-lg animate-pulse">Encrypting Payload</h2>
-           <p className="text-zinc-400 font-mono text-[10px] mt-2">Wrapping media in AES-256...</p>
+           <h2 className="text-emerald-400 text-lg font-semibold animate-pulse">Encrypting…</h2>
+           <p className="text-zinc-400 text-xs mt-2">Saving to vault</p>
         </div>
       )}
 
@@ -343,16 +343,16 @@ export function SovereignCamera({ onNavigate, navigateTo, onScanSuccess, forcedM
           onClick={() => setBlackout(false)}
           className="fixed inset-0 w-screen h-screen bg-black/95 z-[9999] flex items-center justify-center cursor-pointer select-none backdrop-blur-sm"
         >
-          <span className="text-[10px] text-zinc-700 font-mono tracking-widest uppercase animate-pulse">
-            [Stealth ViewFinder - Tap to Wake]
+          <span className="text-xs text-zinc-700 animate-pulse">
+            Tap to wake
           </span>
         </div>
       )}
 
       {/* TOP TACTICAL BAR */}
       <div className="absolute top-0 left-0 right-0 flex justify-between items-center p-4 z-20">
-        <button onClick={() => navHandler('home')} className="bg-zinc-900/80 border border-zinc-700 text-white text-xs font-bold px-4 py-2 rounded-full backdrop-blur-md active:scale-95 shadow-lg">
-          X Exit
+        <button onClick={() => navHandler('home')} className="bg-zinc-900/80 border border-zinc-700 text-white text-xs font-semibold px-4 py-2 rounded-full backdrop-blur-md active:scale-95 shadow-lg">
+          Exit
         </button>
 
         <div className="flex gap-2">
@@ -405,14 +405,14 @@ export function SovereignCamera({ onNavigate, navigateTo, onScanSuccess, forcedM
         {recordedBlob && (
           <div className="absolute inset-x-6 bottom-32 bg-zinc-950/95 border-2 border-red-500/80 rounded-2xl p-5 z-30 shadow-[0_0_35px_rgba(239,68,68,0.3)] backdrop-blur-xl animate-fadeIn">
             <div className="flex justify-between items-center mb-3">
-              <span className="text-[10px] font-black text-red-500 tracking-widest uppercase flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-red-500 animate-ping"></span> Video Payload Captured
+              <span className="text-[11px] font-semibold text-red-400 flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-red-500 animate-ping"></span> Video ready
               </span>
-              <span className="text-[10px] font-mono text-zinc-400">{(recordedBlob.size / (1024 * 1024)).toFixed(2)} MB</span>
+              <span className="text-[11px] font-mono text-zinc-400">{(recordedBlob.size / (1024 * 1024)).toFixed(2)} MB</span>
             </div>
             <div className="flex gap-2">
-              <button onClick={handleSaveVideo} className="flex-1 bg-red-600 hover:bg-red-500 text-white font-black text-xs py-3 rounded-xl uppercase tracking-wider active:scale-95 shadow-lg">Save to Vault</button>
-              <button onClick={() => setRecordedBlob(null)} className="bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs px-5 py-3 rounded-xl uppercase tracking-wider active:scale-95">Discard</button>
+              <button onClick={handleSaveVideo} className="flex-1 bg-red-600 hover:bg-red-500 text-white font-semibold text-xs py-3 rounded-full active:scale-95 shadow-lg">Save to vault</button>
+              <button onClick={() => setRecordedBlob(null)} className="bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-xs px-5 py-3 rounded-full active:scale-95">Discard</button>
             </div>
           </div>
         )}
@@ -420,15 +420,15 @@ export function SovereignCamera({ onNavigate, navigateTo, onScanSuccess, forcedM
         {scannedResult && (
           <div className="absolute inset-x-6 bottom-32 bg-zinc-950/95 border-2 border-emerald-500/80 rounded-2xl p-5 z-30 shadow-[0_0_35px_rgba(16,185,129,0.3)] backdrop-blur-xl animate-fadeIn">
             <div className="flex justify-between items-center mb-2">
-              <span className="text-[10px] font-black text-emerald-400 tracking-widest uppercase flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Payload Extracted
+              <span className="text-[11px] font-semibold text-emerald-400 flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Scanned
               </span>
-              {copyToast && <span className="text-[9px] bg-emerald-500/20 text-emerald-300 font-bold px-2 py-0.5 rounded border border-emerald-500/40">COPIED!</span>}
+              {copyToast && <span className="text-[10px] bg-emerald-500/20 text-emerald-300 font-semibold px-2 py-0.5 rounded-full border border-emerald-500/40">Copied</span>}
             </div>
             <div className="max-h-36 overflow-y-auto bg-black/80 border border-zinc-800 rounded-xl p-3 mb-3 font-mono text-xs text-zinc-200 select-all break-all">{scannedResult}</div>
             <div className="flex gap-2">
-              <button onClick={() => { navigator.clipboard.writeText(scannedResult); setCopyToast(true); setTimeout(() => setCopyToast(false), 2000); }} className="flex-1 bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs py-2.5 rounded-xl uppercase tracking-wider active:scale-95">Copy Again</button>
-              <button onClick={() => setScannedResult(null)} className="bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs px-5 py-2.5 rounded-xl uppercase tracking-wider active:scale-95">Clear</button>
+              <button onClick={() => { navigator.clipboard.writeText(scannedResult); setCopyToast(true); setTimeout(() => setCopyToast(false), 2000); }} className="flex-1 bg-emerald-500 hover:bg-emerald-400 text-black font-semibold text-xs py-2.5 rounded-full active:scale-95">Copy again</button>
+              <button onClick={() => setScannedResult(null)} className="bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-xs px-5 py-2.5 rounded-full active:scale-95">Clear</button>
             </div>
           </div>
         )}
@@ -454,7 +454,7 @@ export function SovereignCamera({ onNavigate, navigateTo, onScanSuccess, forcedM
 
         <div className="flex gap-6 bg-zinc-900/80 px-6 py-2.5 rounded-full backdrop-blur-md border border-zinc-800 shadow-xl">
           {["Photo", "Video", "QR", "OCR"].map((m) => (
-            <button key={m} onClick={() => { setMode(m); setIsRecording(false); setScannedResult(null); setRecordedBlob(null); }} className={`text-xs font-bold tracking-widest uppercase transition-all ${mode === m ? 'text-white drop-shadow-[0_0_8px_rgba(255,255,255,0.8)]' : 'text-zinc-500'}`}>{m}</button>
+            <button key={m} onClick={() => { setMode(m); setIsRecording(false); setScannedResult(null); setRecordedBlob(null); }} className={`text-xs font-semibold transition-all ${mode === m ? 'text-white' : 'text-zinc-500'}`}>{m}</button>
           ))}
         </div>
       </div>

@@ -60,8 +60,8 @@ export function RippedMedia({ onNavigate }) {
     return (
         <div className="flex flex-col h-screen bg-black text-white p-4 pb-20">
             <div className="flex justify-between items-center border-b border-indigo-900/50 pb-4 mb-4">
-                <h2 className="text-xl font-black text-indigo-500 tracking-widest uppercase">Ripped Media Vault</h2>
-                <button onClick={() => onNavigate('home')} className="bg-zinc-900 px-4 py-2 rounded-full text-xs font-bold border border-zinc-700">EXIT</button>
+                <h2 className="text-xl font-semibold text-indigo-400">Ripped Media</h2>
+                <button onClick={() => onNavigate('home')} className="bg-zinc-900 px-4 py-2 rounded-full text-xs font-semibold border border-zinc-700">Exit</button>
             </div>
 
             <input 
@@ -79,12 +79,12 @@ export function RippedMedia({ onNavigate }) {
                     ) : (
                         <audio src={activeMedia.url} controls autoPlay className="w-full" />
                     )}
-                    <button onClick={() => setActiveMedia(null)} className="w-full mt-2 py-2 bg-indigo-900/30 text-indigo-400 font-bold text-xs rounded-lg">Close Media</button>
+                    <button onClick={() => setActiveMedia(null)} className="w-full mt-2 py-2 bg-indigo-900/30 text-indigo-400 font-semibold text-xs rounded-full">Close</button>
                 </div>
             )}
 
             <div className="flex-1 overflow-y-auto space-y-2">
-                {mediaFiles.length === 0 ? <p className="text-center text-zinc-600 text-xs mt-10 font-mono">No intercepted media found.</p> : null}
+                {mediaFiles.length === 0 ? <p className="text-center text-zinc-500 text-xs mt-10">Nothing saved yet.</p> : null}
                 {mediaFiles.map((file, idx) => (
                     <div key={idx} className="flex justify-between items-center p-4 bg-zinc-950 border border-zinc-800 rounded-xl">
                         <span className="text-xs font-mono text-zinc-400 truncate pr-4">{file.name}</span>

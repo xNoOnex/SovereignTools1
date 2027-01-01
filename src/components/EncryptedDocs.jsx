@@ -197,8 +197,8 @@ export function EncryptedDocs({ onNavigate }) {
     <div className="p-4 space-y-4 max-w-2xl mx-auto pb-36 select-none font-sans text-white bg-black min-h-screen flex flex-col">
       <div className="border-b border-zinc-900 pb-3 pt-2 shrink-0 flex justify-between items-end">
         <div>
-          <h2 className="text-xl font-bold text-white flex items-center gap-2">📝 Encrypted Docs & Vault</h2>
-          <p className="text-xs text-zinc-400 mt-1">Multi-format compiler & embedded vault file viewer.</p>
+          <h2 className="text-xl font-semibold text-white flex items-center gap-2">📝 Documents</h2>
+          <p className="text-xs text-zinc-400 mt-1">Write, save, and export notes offline.</p>
         </div>
         {activeTab === 'Editor' && (title || text || editingId) && (
           <button
@@ -222,13 +222,13 @@ export function EncryptedDocs({ onNavigate }) {
           onClick={() => { setActiveTab('Editor'); setViewingFile(null); }}
           className={`sov-chip flex-1 ${activeTab === 'Editor' ? 'sov-chip-active' : ''}`}
         >
-          ✍️ Document Editor {editingId ? '(Editing)' : ''}
+          {editingId ? '✍️ Editing' : '✍️ Editor'}
         </button>
         <button
           onClick={() => setActiveTab('Vault')}
           className={`sov-chip flex-1 ${activeTab === 'Vault' ? 'sov-chip-active' : ''}`}
         >
-          📁 Notes Vault ({(vaultFiles || []).length})
+          📁 Saved ({(vaultFiles || []).length})
         </button>
       </div>
 
@@ -246,13 +246,13 @@ export function EncryptedDocs({ onNavigate }) {
             <select
               value={format}
               onChange={(e) => setFormat(e.target.value)}
-              className="bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-3 text-xs font-bold theme-accent-text focus:outline-none cursor-pointer"
+              className="bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-3 text-xs font-semibold theme-accent-text focus:outline-none cursor-pointer"
             >
-              <option value="TXT">NOTE (.TXT)</option>
-              <option value="PDF">DOC (.PDF)</option>
-              <option value="DOC">WORD (.DOC)</option>
-              <option value="EXCEL">EXCEL (.CSV)</option>
-              <option value="ENC">ENCRYPTED (.ENC)</option>
+              <option value="TXT">Text (.txt)</option>
+              <option value="PDF">PDF</option>
+              <option value="DOC">Word (.doc)</option>
+              <option value="EXCEL">Spreadsheet (.csv)</option>
+              <option value="ENC">Encrypted (.enc)</option>
             </select>
           </div>
 
@@ -282,9 +282,9 @@ export function EncryptedDocs({ onNavigate }) {
             className="flex-1 w-full bg-black border border-zinc-800 rounded-2xl p-4 text-xs text-zinc-300 font-mono focus:outline-none focus:border-zinc-600 min-h-[280px]"
           />
 
-          <div className="flex justify-between text-[10px] font-mono text-zinc-500 px-1">
-            <span>{wordCount} words • {text.length} chars</span>
-            <span>MODE: {format}</span>
+          <div className="flex justify-between text-[11px] font-mono text-zinc-500 px-1">
+            <span>{wordCount} words · {text.length} chars</span>
+            <span>{format}</span>
           </div>
 
           {/* Split Action Bar avoids overlapping center floating Home icon */}
@@ -293,14 +293,14 @@ export function EncryptedDocs({ onNavigate }) {
               onClick={saveToVault}
               className="sov-btn sov-btn-secondary flex-1"
             >
-              💾 {editingId ? 'Update Vault' : 'Save to Vault'}
+              💾 {editingId ? 'Update' : 'Save'}
             </button>
             <div className="w-12 shrink-0" />
             <button
               onClick={() => exportToDevice(null)}
               className="sov-btn sov-btn-primary flex-1"
             >
-              📥 Export to Device
+              📥 Export
             </button>
           </div>
         </div>
@@ -336,8 +336,8 @@ export function EncryptedDocs({ onNavigate }) {
                   </span>
                   <div className="min-w-0">
                     <h4 className="text-sm font-bold text-white truncate">{file.title}</h4>
-                    <p className="text-[10px] text-zinc-500 font-mono mt-0.5">
-                      {file.date} • {file.format} FORMAT
+                    <p className="text-[11px] text-zinc-500 font-mono mt-0.5">
+                      {file.date} · {file.format}
                     </p>
                   </div>
                 </div>
@@ -353,9 +353,9 @@ export function EncryptedDocs({ onNavigate }) {
         <div className="flex-1 flex flex-col space-y-3 animate-fadeIn">
           <div className="flex justify-between items-center bg-zinc-900 p-3 rounded-2xl border border-zinc-800 shrink-0 gap-2">
             <div className="min-w-0 flex-1">
-              <h3 className="font-bold text-xs text-white truncate">{viewingFile.title}</h3>
-              <span className="text-[9px] text-zinc-400 font-mono uppercase">
-                {viewingFile.format} FORMAT VIEWER
+              <h3 className="font-semibold text-sm text-white truncate">{viewingFile.title}</h3>
+              <span className="text-[11px] text-zinc-400 font-mono">
+                {viewingFile.format}
               </span>
             </div>
             <button
@@ -370,7 +370,7 @@ export function EncryptedDocs({ onNavigate }) {
             {viewingFile.format === 'ENC' && !viewingFile.isUnlocked ? (
               <div className="w-full flex flex-col items-center justify-center space-y-4">
                 <span className="text-5xl">🔒</span>
-                <p className="text-xs font-mono text-red-400">AES-256 Encrypted Payload Locked</p>
+                <p className="text-sm text-red-400">Encrypted — enter the password to read it</p>
                 <div className="w-full flex gap-2">
                   <input
                     type={showUnlockPass ? 'text' : 'password'}
@@ -421,29 +421,29 @@ export function EncryptedDocs({ onNavigate }) {
               onClick={() => loadIntoEditor(viewingFile)}
               className="sov-btn sov-btn-secondary"
             >
-              ✎ Edit in Editor
+              ✎ Edit
             </button>
             <button
               onClick={() => {
                 const raw = viewingFile.isUnlocked ? viewingFile.decryptedContent : viewingFile.content;
                 navigator.clipboard?.writeText(raw || '');
-                showStatus('📋 Copied to Clipboard');
+                showStatus('📋 Copied to clipboard');
               }}
               className="sov-btn sov-btn-secondary"
             >
-              📋 Copy Text
+              📋 Copy
             </button>
             <button
               onClick={() => exportToDevice(viewingFile)}
               className="sov-btn sov-btn-primary"
             >
-              📥 Export File
+              📥 Export
             </button>
             <button
               onClick={() => deleteFromVault(viewingFile.id)}
               className="sov-btn sov-btn-danger"
             >
-              🗑️ Delete File
+              🗑️ Delete
             </button>
           </div>
         </div>

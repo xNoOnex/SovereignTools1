@@ -7,7 +7,7 @@ export function Debloat({ onNavigate }) {
   const [packages, setPackages] = useState([]);
   const [filtered, setFiltered] = useState([]);
   const [search, setSearch] = useState('');
-  const [logs, setLogs] = useState('> System Registry Scanner Initialized.\n> Fetching package states via Shizuku...');
+  const [logs, setLogs] = useState('> Reading the package list…');
   const [isLoading, setIsLoading] = useState(true);
 
   const exec = async (cmd) => {
@@ -87,28 +87,28 @@ export function Debloat({ onNavigate }) {
          <div className="flex items-center gap-3">
              <span className="text-3xl">☣️</span>
              <div>
-                 <h2 className="text-lg font-black tracking-widest text-orange-500 uppercase">Target Eradication</h2>
-                 <span className="text-[10px] text-orange-500 font-bold bg-orange-950/40 px-2 py-0.5 rounded border border-orange-900/50 uppercase">Root Context</span>
+                 <h2 className="text-lg font-semibold text-orange-400">Target Eradication</h2>
+                 <span className="text-[11px] text-orange-300 font-medium bg-orange-950/40 px-2.5 py-0.5 rounded-full border border-orange-900/50">Root</span>
              </div>
          </div>
          <button onClick={() => typeof onNavigate === 'function' ? onNavigate('home') : null} className="sov-icon-btn font-black">✕</button>
       </div>
 
       <details className="bg-zinc-950 border border-zinc-800 p-4 rounded-2xl mb-3 shrink-0 shadow-lg z-10 group">
-          <summary className="text-xs font-black text-cyan-400 uppercase tracking-widest cursor-pointer list-none flex justify-between items-center outline-none">
-             <span>Info & Warnings</span>
+          <summary className="text-sm font-semibold text-cyan-400 cursor-pointer list-none flex justify-between items-center outline-none">
+             <span>Info</span>
              <span className="text-zinc-500 group-open:rotate-180 transition-transform duration-300">▼</span>
           </summary>
           <div className="pt-3 mt-3 border-t border-zinc-800/50">
               <p className="text-[11px] text-zinc-300 mb-4 leading-relaxed">Scans the system registry to map all installed packages. Allows you to safely disable telemetry daemons or permanently eradicate bloatware using Shizuku privileges.</p>
-              <p className="text-[11px] text-orange-400/90 mb-4 leading-relaxed font-mono">NOTE: Due to a Samsung OneUI 6 AppOps bug, standard uninstalls via Shizuku UID 2000 crash with a NullPointerException. The UNINSTALL button now executes a custom bypass that forcefully clears data, disables, and completely hides the target package from the system registry instead.</p>
-              <h3 className="text-xs font-black text-red-500 uppercase tracking-widest mb-1 animate-pulse text-sm mt-2">⚠️ CRITICAL WARNING ⚠️</h3>
-              <p className="text-[11px] text-red-400 bg-red-950/40 p-3 rounded-xl border border-red-900/80 font-bold shadow-inner leading-relaxed font-mono">Modifying package states at the root level bypasses standard Android safeguards. Eradicating critical system apps like System UI or Android Framework will IMMEDIATELY SOFT-BRICK YOUR DEVICE.</p>
+              <p className="text-[11px] text-orange-300/80 mb-4 leading-relaxed">On Samsung OneUI 6, standard uninstalls fail because of a system bug. This version clears the data, disables, and hides the package instead.</p>
+              <h3 className="text-sm font-semibold text-red-400 mb-1">⚠️ Warning</h3>
+              <p className="text-xs text-red-300 bg-red-950/40 p-3 rounded-xl border border-red-900/60 leading-relaxed">Removing core system apps like System UI or Android Framework can brick your device. Disable them first if you're not sure.</p>
           </div>
       </details>
       <input 
           type="text" 
-          placeholder="Search packages (e.g. com.samsung...)" 
+          placeholder="Search packages…" 
           className="w-full bg-zinc-950 border border-zinc-700 rounded-xl p-3 text-xs font-mono text-cyan-400 focus:outline-none focus:border-orange-500 transition-colors mb-4 shrink-0 shadow-lg"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -116,9 +116,9 @@ export function Debloat({ onNavigate }) {
 
       <div className="flex-1 overflow-y-auto space-y-2 mb-2 pr-1 relative z-0">
           {isLoading ? (
-              <div className="text-center text-orange-500 font-mono text-xs mt-10 animate-pulse tracking-widest">SCANNING REGISTRY...</div>
+              <div className="text-center text-orange-400 text-sm mt-10 animate-pulse">Scanning…</div>
           ) : filtered.length === 0 ? (
-              <div className="text-center text-zinc-600 font-mono text-xs mt-10">NO PACKAGES MATCH QUERY</div>
+              <div className="text-center text-zinc-500 text-sm mt-10">No packages match.</div>
           ) : (
               filtered.map(item => (
                   <div key={item.pkg} className="bg-zinc-950 border border-zinc-800 p-3 rounded-xl flex flex-col gap-2">
