@@ -22,6 +22,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(GlobalPermissionsBridge.class);
         registerPlugin(ScreenshotShieldPlugin.class);
         registerPlugin(SovereignGattPlugin.class);
+        registerPlugin(SovereignMediaDownloader.class);
 
         super.onCreate(savedInstanceState);
         

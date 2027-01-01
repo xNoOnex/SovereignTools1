@@ -46,11 +46,32 @@ export function SovereignBrowser({ onNavigate }) {
         } catch (e) { alert("❌ Decryption Failed. Incorrect Vault Key."); }
     };
 
-    const handleNavigate = async (targetUrl) => {
+    const handleNavigate = async (targetUrl, tabId = null) => {
         let finalUrl = targetUrl.trim();
         if (!finalUrl.startsWith('http')) finalUrl = 'https://' + finalUrl;
-        
-        try { await StealthBrowser.openNative({ url: finalUrl, autoNuke, proxyHost: proxyEnabled ? proxyHost : "", proxyPort: proxyEnabled ? parseInt(proxyPort) : 0 }); } catch (e) {}
+
+        const targetTabId = tabId || activeTabIdRef.current;
+        const mergedTabs = tabs.map(t => t.id === targetTabId
+            ? { ...t, url: finalUrl, title: finalUrl.replace(/^https?:\/\//, '').split('/')[0] }
+            : t);
+        setTabs(mergedTabs);
+
+        try {
+            const result = await StealthBrowser.openNative({
+                url: finalUrl,
+                tabs: mergedTabs,
+                activeTabId: targetTabId,
+                autoNuke,
+                proxyHost: proxyEnabled ? proxyHost : "",
+                proxyPort: proxyEnabled ? parseInt(proxyPort) : 0
+            });
+            if (result && Array.isArray(result.tabs) && result.tabs.length > 0) {
+                setTabs(result.tabs);
+                if (result.activeTabId) setActiveTabId(result.activeTabId);
+            }
+        } catch (e) {
+            console.log("openNative failed:", e);
+        }
     };
 
     const createNewTab = () => {
@@ -255,7 +276,7 @@ export function SovereignBrowser({ onNavigate }) {
                                     <span className="text-xs font-bold text-zinc-300 truncate pr-2">{tab.title}</span>
                                     <button onClick={(e) => closeTab(tab.id, e)} className="text-zinc-600 hover:text-rose-400 font-bold p-1">✕</button>
                                 </div>
-                                <div onClick={() => { setActiveTabId(tab.id); handleNavigate(tab.url); }} className="h-20 bg-zinc-950 p-3 cursor-pointer flex items-center justify-center">
+                                <div onClick={() => { setActiveTabId(tab.id); handleNavigate(tab.url, tab.id); }} className="h-20 bg-zinc-950 p-3 cursor-pointer flex items-center justify-center">
                                     <span className="text-4xl text-zinc-800 font-black">⧉</span>
                                 </div>
                             </div>
