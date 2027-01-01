@@ -14,6 +14,15 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(StealthBrowser.class);
         registerPlugin(ShizukuRunner.class);
         registerPlugin(MeshNodePlugin.class);
+
+        // Previously unregistered bridges -- every JS call to these was failing silently.
+        registerPlugin(StorageIntentBridge.class);
+        registerPlugin(AlarmIntentBridge.class);
+        registerPlugin(WakeLockBridge.class);
+        registerPlugin(GlobalPermissionsBridge.class);
+        registerPlugin(ScreenshotShieldPlugin.class);
+        registerPlugin(SovereignGattPlugin.class);
+
         super.onCreate(savedInstanceState);
         
         // Restore Sovereign Screenshot Shield on Boot

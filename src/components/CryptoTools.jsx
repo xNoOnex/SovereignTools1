@@ -44,14 +44,12 @@ export default function CryptoTools() {
         <p className="text-xs font-mono text-zinc-500">Zero-permission offline cryptography engine.</p>
       </div>
 
-      <div className="flex gap-2 font-mono text-xs overflow-x-auto pb-2 shrink-0">
+      <div className="flex gap-2 overflow-x-auto pb-2 shrink-0">
         {['SHA-256', 'ENCODE_B64', 'DECODE_B64', 'HEX'].map((m) => (
           <button
             key={m}
             onClick={() => { setMode(m); setOutput(''); }}
-            className={`px-3 py-1.5 rounded-sm border transition-all whitespace-nowrap ${
-              mode === m ? 'border-rose-500 text-rose-400 bg-rose-950/30' : 'border-zinc-800 text-zinc-500'
-            }`}
+            className={`sov-chip ${mode === m ? 'sov-chip-active' : ''}`}
           >
             {m}
           </button>
@@ -70,7 +68,7 @@ export default function CryptoTools() {
 
       <button
         onClick={processData}
-        className="w-full py-3 bg-rose-900/20 border border-rose-900/50 text-rose-500 rounded-md font-bold uppercase tracking-widest active:scale-[0.98] transition-transform shadow-md"
+        className="sov-btn sov-btn-block sov-btn-lg bg-rose-900/20 border-rose-900/50 text-rose-500"
       >
         Execute ⚡
       </button>

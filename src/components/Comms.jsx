@@ -106,7 +106,7 @@ useEffect(() => {
           <p className="text-xs text-zinc-400 mt-1">True serverless WebRTC local mesh.</p>
         </div>
         {status === 'CONNECTED' && (
-          <button onClick={disconnect} className="bg-red-950/40 border border-red-900/50 text-red-400 px-3 py-1.5 rounded-xl text-[10px] font-bold uppercase tracking-widest active:scale-95 shadow">
+          <button onClick={disconnect} className="sov-btn sov-btn-danger sov-btn-sm">
             Sever Mesh
           </button>
         )}
@@ -144,7 +144,7 @@ useEffect(() => {
           <div className="bg-zinc-900/80 backdrop-blur border border-zinc-800 p-5 rounded-3xl shadow-xl space-y-4">
             <h3 className="text-xs font-bold theme-accent-text uppercase tracking-widest flex items-center gap-2"><span>1️⃣</span> INITIALIZE</h3>
             <p className="text-[10px] text-zinc-400 font-mono">Generate a local Session Description Protocol (SDP) block to act as the host for this mesh session.</p>
-            <button onClick={createOffer} className="w-full py-4 theme-accent-bg text-black font-black text-xs uppercase tracking-widest rounded-xl shadow-lg active:scale-95 transition-transform">
+            <button onClick={createOffer} className="sov-btn sov-btn-primary sov-btn-block sov-btn-lg">
               Generate Local Host Offer
             </button>
             
@@ -152,7 +152,7 @@ useEffect(() => {
               <div className="space-y-2 animate-fadeIn pt-2">
                 <div className="flex justify-between items-center px-1">
                   <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">Your Handshake Payload</span>
-                  <button onClick={copyToClipboard} className="text-[9px] bg-zinc-800 text-white px-3 py-1 rounded-lg shadow active:scale-95">COPY</button>
+                  <button onClick={copyToClipboard} className="sov-btn sov-btn-secondary sov-btn-sm">COPY</button>
                 </div>
                 <textarea readOnly value={localSDP} className="w-full bg-black/60 border border-zinc-800 rounded-xl p-3 text-[8px] text-zinc-400 font-mono h-20 focus:outline-none shadow-inner" />
               </div>
@@ -163,7 +163,7 @@ useEffect(() => {
             <h3 className="text-xs font-bold theme-accent-text uppercase tracking-widest flex items-center gap-2"><span>2️⃣</span> CONNECT</h3>
             <p className="text-[10px] text-zinc-400 font-mono">Paste the remote peer's SDP handshake payload below to establish the encrypted tunnel.</p>
             <textarea value={tempRemoteSDP} onChange={(e) => setTempRemoteSDP(e.target.value)} placeholder="Paste remote SDP block here..." className="w-full bg-black/60 border border-zinc-800 rounded-xl p-3 text-[8px] text-emerald-400 font-mono h-24 focus:outline-none shadow-inner placeholder-zinc-700" />
-            <button onClick={() => acceptRemoteSDP(tempRemoteSDP)} className="w-full py-4 bg-zinc-800 text-white font-black text-xs uppercase tracking-widest rounded-xl shadow-lg active:scale-95 transition-transform border border-zinc-700 hover:bg-zinc-700">
+            <button onClick={() => acceptRemoteSDP(tempRemoteSDP)} className="sov-btn sov-btn-secondary sov-btn-block sov-btn-lg">
               Accept Remote Handshake
             </button>
           </div>
@@ -185,7 +185,7 @@ useEffect(() => {
                           setBleActive(true); 
                           await BleScout.deployScout(logSync); 
                       }} 
-                      className="flex-1 bg-blue-900/60 border border-blue-500/50 text-blue-400 py-3 rounded-xl text-[10px] font-black tracking-widest hover:bg-blue-500 hover:text-black transition-all shadow-inner active:scale-95">
+                      className="sov-btn flex-1 bg-blue-900/60 border-blue-500/50 text-blue-400 hover:bg-blue-500 hover:text-black">
                       DEPLOY SCOUT
                    </button>
                    <button 
@@ -193,7 +193,7 @@ useEffect(() => {
                           setBleActive(false); 
                           await BleScout.killScout(logSync); 
                       }} 
-                      className="flex-1 bg-zinc-900 border border-zinc-700 text-zinc-400 py-3 rounded-xl text-[10px] font-black tracking-widest hover:bg-zinc-800 transition-all active:scale-95">
+                      className="sov-btn sov-btn-secondary flex-1">
                       RECALL
                    </button>
                 </div>
@@ -210,12 +210,12 @@ useEffect(() => {
                 <div className="flex gap-2 mt-3">
                    <button 
                       onClick={() => { console.log("cmd connectivity start-tethering wifi"); setApActive(true); }} 
-                      className="flex-1 bg-emerald-900/60 border border-emerald-500/50 text-emerald-400 py-3 rounded-xl text-[10px] font-black tracking-widest hover:bg-emerald-500 hover:text-black transition-all shadow-inner active:scale-95">
+                      className="sov-btn flex-1 bg-emerald-900/60 border-emerald-500/50 text-emerald-400 hover:bg-emerald-500 hover:text-black">
                       START DARKNET A.P.
                    </button>
                    <button 
                       onClick={() => { console.log("cmd connectivity stop-tethering wifi"); setApActive(false); }} 
-                      className="flex-1 bg-zinc-900 border border-zinc-700 text-zinc-400 py-3 rounded-xl text-[10px] font-black tracking-widest hover:bg-zinc-800 transition-all active:scale-95">
+                      className="sov-btn sov-btn-secondary flex-1">
                       KILL A.P.
                    </button>
                 </div>
@@ -271,9 +271,7 @@ useEffect(() => {
           
           <form onSubmit={handleSend} className="flex gap-2 shrink-0 pt-2">
             <input type="text" value={inputMsg} onChange={(e) => setInputMsg(e.target.value)} placeholder="Type P2P payload..." className="flex-1 bg-zinc-900/90 backdrop-blur border border-zinc-800 rounded-2xl px-5 py-4 text-xs text-white font-mono focus:outline-none shadow-inner placeholder-zinc-600" />
-            <button type="submit" disabled={!inputMsg.trim()} className="theme-accent-bg text-black font-black text-xs uppercase tracking-widest px-6 py-4 rounded-2xl shadow-lg active:scale-95 transition-transform disabled:opacity-50">
-              SEND
-            </button>
+            <button type="submit" disabled={!inputMsg.trim()} className="sov-btn sov-btn-primary">SEND</button>
           </form>
         </>
       )}

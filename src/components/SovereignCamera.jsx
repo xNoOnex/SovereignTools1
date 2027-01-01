@@ -1,5 +1,4 @@
 import { Filesystem, Directory } from '@capacitor/filesystem';
-import Tesseract from 'tesseract.js';
 import React, { useState, useEffect, useRef } from 'react';
 import jsQR from 'jsqr';
 import CryptoJS from 'crypto-js';
@@ -219,6 +218,7 @@ export function SovereignCamera({ onNavigate, navigateTo, onScanSuccess, forcedM
     ctx.putImageData(imgData, 0, 0);
 
     try {
+      const { default: Tesseract } = await import('tesseract.js');
       const { data: { text } } = await Tesseract.recognize(canvas, 'eng');
       if (text && text.trim()) {
         setScannedResult(text.trim());

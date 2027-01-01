@@ -196,12 +196,12 @@ export function WorldClock({ onNavigate }) {
         <p className="text-xs text-zinc-400 mt-2">Unified temporal matrix and native alarm synchronization.</p>
       </div>
 
-      <div className="flex gap-2 overflow-x-auto no-scrollbar bg-zinc-900/80 p-1.5 rounded-2xl border border-zinc-800 shadow-inner">
+      <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
         {['CLOCK', 'STOPWATCH', 'TIMER', 'ALARM'].map(tab => (
           <button 
             key={tab}
             onClick={() => setActiveTab(tab)} 
-            className={`flex-1 py-3 px-4 rounded-xl text-[10px] font-bold tracking-widest uppercase transition-all shrink-0 ${activeTab === tab ? 'bg-cyan-500 text-black shadow-md' : 'text-zinc-400 hover:text-white'}`}
+            className={`sov-chip ${activeTab === tab ? 'sov-chip-active' : ''}`}
           >
             {tab}
           </button>
@@ -246,11 +246,11 @@ export function WorldClock({ onNavigate }) {
               {formatStopwatch(swTime)}
             </h3>
             <div className="flex gap-3 justify-center mt-6">
-               <button onClick={resetStopwatch} className="w-14 h-14 rounded-full bg-zinc-800 text-white font-bold text-[10px] uppercase tracking-widest active:scale-95 shadow border border-zinc-700">Reset</button>
-               <button onClick={startStopwatch} className={`w-14 h-14 rounded-full font-bold text-[10px] uppercase tracking-widest active:scale-95 shadow border ${swRunning ? 'bg-red-900/50 text-red-400 border-red-900' : 'bg-emerald-900/50 text-emerald-400 border-emerald-900'}`}>
+               <button onClick={resetStopwatch} className="sov-btn sov-btn-secondary flex-1">Reset</button>
+               <button onClick={startStopwatch} className={`sov-btn sov-btn-primary flex-1 ${swRunning ? '!bg-red-600 !text-white' : ''}`}>
                  {swRunning ? 'Stop' : 'Start'}
                </button>
-               <button onClick={addLap} disabled={!swRunning} className="w-14 h-14 rounded-full bg-zinc-800 text-white font-bold text-[10px] uppercase tracking-widest active:scale-95 shadow border border-zinc-700 disabled:opacity-50">Lap</button>
+               <button onClick={addLap} disabled={!swRunning} className="sov-btn sov-btn-secondary flex-1">Lap</button>
             </div>
           </div>
           
@@ -293,8 +293,8 @@ export function WorldClock({ onNavigate }) {
             )}
             
             <div className="flex gap-4 justify-center mt-8">
-               <button onClick={resetTimer} className="w-32 py-3 rounded-xl bg-zinc-800 text-white font-bold text-[10px] uppercase tracking-widest active:scale-95 shadow border border-zinc-700">Cancel</button>
-               <button onClick={handleStartTimer} className={`w-32 py-3 rounded-xl font-bold text-[10px] uppercase tracking-widest active:scale-95 shadow border ${tRunning ? 'bg-amber-900/50 text-amber-400 border-amber-900' : 'bg-cyan-600 text-black border-cyan-500'}`}>
+               <button onClick={resetTimer} className="sov-btn sov-btn-secondary flex-1">Cancel</button>
+               <button onClick={handleStartTimer} className={`sov-btn flex-1 ${tRunning ? 'bg-amber-900/50 text-amber-400 border-amber-900' : 'sov-btn-primary'}`}>
                  {tRunning ? 'Pause' : 'Start'}
                </button>
             </div>
@@ -315,7 +315,7 @@ export function WorldClock({ onNavigate }) {
               <input type="text" value={alarmLabel} onChange={e => setAlarmLabel(e.target.value)} placeholder="e.g., Wake Up / Shift" className="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-xs font-mono text-white focus:outline-none focus:border-cyan-500" />
             </div>
           </div>
-          <button onClick={handleSetAlarm} className="w-full py-4 mt-4 bg-cyan-500 text-black font-black text-xs uppercase tracking-widest rounded-xl active:scale-95 shadow-[0_0_15px_rgba(6,182,212,0.3)] transition-all">
+          <button onClick={handleSetAlarm} className="sov-btn sov-btn-primary sov-btn-block sov-btn-lg mt-4">
             + Inject Alarm Intent
           </button>
         </div>

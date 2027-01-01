@@ -203,7 +203,7 @@ export function EncryptedDocs({ onNavigate }) {
         {activeTab === 'Editor' && (title || text || editingId) && (
           <button
             onClick={clearEditor}
-            className="px-2.5 py-1 bg-zinc-900 border border-zinc-700 rounded-lg text-[10px] font-mono text-zinc-300 active:scale-95"
+            className="sov-btn sov-btn-secondary sov-btn-sm"
           >
             + New
           </button>
@@ -217,20 +217,16 @@ export function EncryptedDocs({ onNavigate }) {
       )}
 
       {/* Navigation Tabs */}
-      <div className="flex gap-2 bg-zinc-950 p-1.5 rounded-2xl border border-zinc-900 shrink-0">
+      <div className="flex gap-2 shrink-0">
         <button
           onClick={() => { setActiveTab('Editor'); setViewingFile(null); }}
-          className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all ${
-            activeTab === 'Editor' ? 'theme-accent-bg text-black' : 'text-zinc-400'
-          }`}
+          className={`sov-chip flex-1 ${activeTab === 'Editor' ? 'sov-chip-active' : ''}`}
         >
           ✍️ Document Editor {editingId ? '(Editing)' : ''}
         </button>
         <button
           onClick={() => setActiveTab('Vault')}
-          className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all ${
-            activeTab === 'Vault' ? 'theme-accent-bg text-black' : 'text-zinc-400'
-          }`}
+          className={`sov-chip flex-1 ${activeTab === 'Vault' ? 'sov-chip-active' : ''}`}
         >
           📁 Notes Vault ({(vaultFiles || []).length})
         </button>
@@ -295,14 +291,14 @@ export function EncryptedDocs({ onNavigate }) {
           <div className="flex items-center gap-2 shrink-0 pt-1">
             <button
               onClick={saveToVault}
-              className="flex-1 py-3 bg-zinc-900 border border-zinc-700 text-white font-bold text-xs rounded-xl active:scale-95 transition-transform"
+              className="sov-btn sov-btn-secondary flex-1"
             >
               💾 {editingId ? 'Update Vault' : 'Save to Vault'}
             </button>
             <div className="w-12 shrink-0" />
             <button
               onClick={() => exportToDevice(null)}
-              className="flex-1 py-3 theme-accent-bg text-black font-extrabold text-xs rounded-xl shadow active:scale-95 transition-transform"
+              className="sov-btn sov-btn-primary flex-1"
             >
               📥 Export to Device
             </button>
@@ -364,7 +360,7 @@ export function EncryptedDocs({ onNavigate }) {
             </div>
             <button
               onClick={() => setViewingFile(null)}
-              className="theme-accent-bg text-black px-3 py-1.5 rounded-xl text-xs font-bold shrink-0"
+              className="sov-btn sov-btn-primary sov-btn-sm shrink-0"
             >
               ← Back
             </button>
@@ -393,7 +389,7 @@ export function EncryptedDocs({ onNavigate }) {
                 </div>
                 <button
                   onClick={handleUnlock}
-                  className="w-full py-3 theme-accent-bg text-black font-bold text-xs rounded-xl shadow"
+                  className="sov-btn sov-btn-primary sov-btn-block"
                 >
                   🔓 Decrypt Payload
                 </button>
@@ -423,7 +419,7 @@ export function EncryptedDocs({ onNavigate }) {
           <div className="grid grid-cols-2 gap-2 shrink-0">
             <button
               onClick={() => loadIntoEditor(viewingFile)}
-              className="py-2.5 bg-zinc-900 border border-zinc-700 text-white font-bold text-xs rounded-xl"
+              className="sov-btn sov-btn-secondary"
             >
               ✎ Edit in Editor
             </button>
@@ -433,19 +429,19 @@ export function EncryptedDocs({ onNavigate }) {
                 navigator.clipboard?.writeText(raw || '');
                 showStatus('📋 Copied to Clipboard');
               }}
-              className="py-2.5 bg-zinc-900 border border-zinc-700 text-zinc-200 font-bold text-xs rounded-xl"
+              className="sov-btn sov-btn-secondary"
             >
               📋 Copy Text
             </button>
             <button
               onClick={() => exportToDevice(viewingFile)}
-              className="py-2.5 bg-cyan-950/40 border border-cyan-700 text-cyan-300 font-bold text-xs rounded-xl"
+              className="sov-btn sov-btn-primary"
             >
               📥 Export File
             </button>
             <button
               onClick={() => deleteFromVault(viewingFile.id)}
-              className="py-2.5 bg-red-950/40 border border-red-900 text-red-400 font-bold text-xs rounded-xl"
+              className="sov-btn sov-btn-danger"
             >
               🗑️ Delete File
             </button>

@@ -34,7 +34,7 @@ export function Support() {
           </div>
           <button
             onClick={() => copyToClipboard('$xNoOnesSovereignx', 'Cash App')}
-            className="px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-cyan-400 text-xs font-bold rounded-xl border border-zinc-700"
+            className="sov-btn sov-btn-sm bg-zinc-800 text-cyan-400 border-zinc-700"
           >
             Copy
           </button>
@@ -47,7 +47,7 @@ export function Support() {
           </div>
           <button
             onClick={() => copyToClipboard('xNoOnex', 'PayPal')}
-            className="px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-cyan-400 text-xs font-bold rounded-xl border border-zinc-700"
+            className="sov-btn sov-btn-sm bg-zinc-800 text-cyan-400 border-zinc-700"
           >
             Copy
           </button>
@@ -64,7 +64,7 @@ export function Support() {
             <span className="text-[10px] font-mono text-orange-400 font-bold uppercase">🔒 Monero (XMR) - Private</span>
             <button
               onClick={() => copyToClipboard('4Au1YdG77bHaRCMP6QtjYHDopBPWAUi9BeJm2HcAbu7NtQKWnBm4CK7nL4NxDUMyGAML9aj61r2GQat9PrsHSiD1qc1jeR', 'Monero Address')}
-              className="px-2.5 py-1 bg-zinc-800 hover:bg-zinc-700 text-orange-400 text-[10px] font-bold rounded-lg border border-zinc-700"
+              className="sov-btn sov-btn-sm bg-zinc-800 text-orange-400 border-zinc-700"
             >
               Copy
             </button>
@@ -80,7 +80,7 @@ export function Support() {
             <span className="text-[10px] font-mono text-amber-400 font-bold uppercase">🪙 Bitcoin (BTC)</span>
             <button
               onClick={() => copyToClipboard('bc1q7e20apd7cmdhkurwtxee29298cqs4sc3aa6xf', 'Bitcoin Address')}
-              className="px-2.5 py-1 bg-zinc-800 hover:bg-zinc-700 text-amber-400 text-[10px] font-bold rounded-lg border border-zinc-700"
+              className="sov-btn sov-btn-sm bg-zinc-800 text-amber-400 border-zinc-700"
             >
               Copy
             </button>
@@ -96,7 +96,7 @@ export function Support() {
             <span className="text-[10px] font-mono text-purple-400 font-bold uppercase">⚡ Solana (SOL)</span>
             <button
               onClick={() => copyToClipboard('DsKG8cEUyDydMQRBzenHFjpo9ZRvrRadmL4Nu2xAHBmS', 'Solana Address')}
-              className="px-2.5 py-1 bg-zinc-800 hover:bg-zinc-700 text-purple-400 text-[10px] font-bold rounded-lg border border-zinc-700"
+              className="sov-btn sov-btn-sm bg-zinc-800 text-purple-400 border-zinc-700"
             >
               Copy
             </button>
@@ -128,7 +128,7 @@ export function Support() {
                             onClick={() => {
                                 try { navigator.clipboard.writeText("xNoOnex@dnmx.cc"); alert("Email Copied!"); } catch(e){}
                             }} 
-                            className="bg-zinc-900 border border-zinc-700 text-zinc-400 hover:text-white hover:border-emerald-500 text-[10px] font-bold px-4 py-2 rounded-xl transition-all active:scale-95">
+                            className="sov-btn sov-btn-ghost sov-btn-sm">
                             Copy
                         </button>
                     </div>
@@ -164,7 +164,7 @@ fgKvjHdzrmDg82zium5fCA==
 -----END PGP PUBLIC KEY BLOCK-----`;
                                 try { navigator.clipboard.writeText(key); alert("PGP Key Copied!"); } catch(e){}
                             }} 
-                            className="bg-emerald-900/30 border border-emerald-700 text-emerald-400 hover:bg-emerald-600 hover:text-black text-[10px] font-bold px-4 py-2 rounded-xl transition-all active:scale-95">
+                            className="sov-btn sov-btn-sm bg-emerald-900/30 border-emerald-700 text-emerald-400">
                             Copy Key
                         </button>
                     </div>

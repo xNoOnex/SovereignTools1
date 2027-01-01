@@ -106,9 +106,9 @@ export function Calendar({ onNavigate }) {
 
       <div className="bg-zinc-900/50 border border-zinc-800 p-5 rounded-3xl shadow-xl">
         <div className="flex justify-between items-center mb-4">
-          <button onClick={handlePrevMonth} className="w-8 h-8 flex items-center justify-center bg-black rounded-full border border-zinc-700 text-zinc-400 active:scale-95">◀</button>
+          <button onClick={handlePrevMonth} className="sov-icon-btn">◀</button>
           <span className="text-sm font-black tracking-widest uppercase">{monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}</span>
-          <button onClick={handleNextMonth} className="w-8 h-8 flex items-center justify-center bg-black rounded-full border border-zinc-700 text-zinc-400 active:scale-95">▶</button>
+          <button onClick={handleNextMonth} className="sov-icon-btn">▶</button>
         </div>
         
         <div className="grid grid-cols-7 gap-1 mb-2">
@@ -155,7 +155,7 @@ export function Calendar({ onNavigate }) {
           </div>
         </div>
 
-        <button onClick={handleSetAlarm} className="w-full py-4 mt-4 bg-cyan-500 text-black font-black text-xs uppercase tracking-widest rounded-xl active:scale-95 shadow-[0_0_15px_rgba(6,182,212,0.3)] transition-all">
+        <button onClick={handleSetAlarm} className="sov-btn sov-btn-primary sov-btn-block sov-btn-lg mt-4">
           + Lock In Schedule
         </button>
       </div>
@@ -173,7 +173,7 @@ export function Calendar({ onNavigate }) {
                   <span className="text-xs font-bold text-white">{item.label}</span>
                   <span className="text-[9px] font-mono text-zinc-500">{item.date} • {item.time} ({item.recurrence})</span>
                 </div>
-                <button onClick={() => deleteAgendaItem(item.id)} className="w-8 h-8 bg-red-950/40 text-red-400 rounded-full flex items-center justify-center text-xs border border-red-900/50 active:scale-95">✕</button>
+                <button onClick={() => deleteAgendaItem(item.id)} className="sov-icon-btn bg-red-950/40 text-red-400 border-red-900/50">✕</button>
               </div>
             ))}
           </div>

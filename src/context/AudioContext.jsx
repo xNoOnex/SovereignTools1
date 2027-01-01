@@ -32,7 +32,7 @@ export function AudioProvider({ children }) {
         title: currentTrack.name.replace(/\.[^/.]+$/, ""),
         artist: 'Sovereign Audio',
         album: 'Local Storage',
-        artwork: [{ src: 'https://raw.githubusercontent.com/xNoOnex/SovereignTools/main/Appicon.jpg', sizes: '512x512', type: 'image/jpeg' }]
+        artwork: []
       });
       navigator.mediaSession.setActionHandler('play', play);
       navigator.mediaSession.setActionHandler('pause', pause);
@@ -60,11 +60,12 @@ export function AudioProvider({ children }) {
     audioRef.current.src = file.src;
     audioRef.current.onloadedmetadata = () => setDuration(audioRef.current.duration);
     audioRef.current.onended = nextTrack;
-    play();
+    play(file);
   };
 
-  const play = async () => {
-    if (!currentTrack) return;
+  const play = async (file = null) => {
+    const target = file || currentTrack;
+    if (!target) return;
     audioRef.current.play();
     setIsPlaying(true);
     startTimer();

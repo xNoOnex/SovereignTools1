@@ -4,7 +4,7 @@ const syncSwarms = (channel) => {
   const Ledgers = {};
   for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i);
-    if (key.startsWith('swarm_Ledger_')) {
+    if (key.startsWith('swarm_ledger_')) {
       Ledgers[key] = localStorage.getItem(key);
     }
   }
@@ -46,21 +46,21 @@ export function CommsProvider({ children }) {
   }, []);
 
   const [messages, setMessages] = useState(() => {
-    const saved = localStorage.getItem('swarm_Ledger_mesh');
+    const saved = localStorage.getItem('swarm_ledger_mesh');
     return saved ? JSON.parse(saved) : [];
   });
 
   // Keep WebRTC messages in sync
   useEffect(() => {
     if (messages.length > 0) {
-      localStorage.setItem('swarm_Ledger_mesh', JSON.stringify(messages));
+      localStorage.setItem('swarm_ledger_mesh', JSON.stringify(messages));
     }
   }, [messages]);
 
   // Instantly refresh UI when BLE Scout updates the Ledger in the background
   useEffect(() => {
     const handleStorage = () => {
-      const saved = localStorage.getItem('swarm_Ledger_mesh');
+      const saved = localStorage.getItem('swarm_ledger_mesh');
       if (saved) setMessages(JSON.parse(saved));
     };
     window.addEventListener('storage', handleStorage);
@@ -68,12 +68,16 @@ export function CommsProvider({ children }) {
   }, []);
 
   // --- AMBIENT MESH DAEMON ---
-  useEffect(() => {
+  // Note: this provider mounts BEFORE the lock screen has been unlocked, so
+  // sessionStorage.RAW_SESSION_STATE is null on the first run. We extract the
+  // logic into a callable and re-run it whenever LockScreen fires the session
+  // event (and whenever the background scout mutates the ledger).
+  const syncMeshDaemon = () => {
     const sessionState = sessionStorage.getItem('RAW_SESSION_STATE');
     const autoMeshEnabled = localStorage.getItem('sovereign_auto_mesh') !== 'false';
 
     if (sessionState === 'ARMED' && autoMeshEnabled) {
-      // Ignite the radio automatically
+      // Ignite the radio automatically. deployScout is idempotent.
       BleScout.deployScout((msg) => {
         window.dispatchEvent(new CustomEvent('gossip_log', { detail: msg }));
       });
@@ -81,9 +85,15 @@ export function CommsProvider({ children }) {
       // Enforce strict radio silence
       BleScout.killScout();
     }
+  };
 
+  useEffect(() => {
+    syncMeshDaemon();
+    window.addEventListener('secure_session_update', syncMeshDaemon);
+    window.addEventListener('storage', syncMeshDaemon);
     return () => {
-      // Do not kill the scout on unmount to keep the background daemon alive
+      window.removeEventListener('secure_session_update', syncMeshDaemon);
+      window.removeEventListener('storage', syncMeshDaemon);
     };
   }, []);
   // ---------------------------

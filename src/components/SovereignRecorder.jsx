@@ -124,7 +124,7 @@ export function SovereignRecorder({ onNavigate }) {
             <h2 className="text-xl font-black flex items-center gap-2 uppercase tracking-widest text-rose-500"><span className="text-2xl">🎙️</span> Stealth Recorder</h2>
             <p className="text-[10px] font-mono text-zinc-500">AES-256 GCM Encrypted Storage</p>
           </div>
-          <button onClick={() => onNavigate('home')} className="text-zinc-500 hover:text-rose-400 font-bold text-xs bg-zinc-900 px-3 py-1.5 rounded-full border border-zinc-800">EXIT</button>
+          <button onClick={() => onNavigate('home')} className="sov-btn sov-btn-secondary sov-btn-sm">EXIT</button>
         </div>
         <div className="flex items-center gap-2 bg-zinc-950 p-2 rounded-lg border border-rose-900/30 shadow-inner">
           <span className="text-lg pl-1">🔑</span>
@@ -132,9 +132,9 @@ export function SovereignRecorder({ onNavigate }) {
         </div>
       </div>
 
-      <div className="flex bg-zinc-950 rounded-xl border border-zinc-800 p-1 shrink-0 shadow-inner">
-        <button onClick={() => setView('record')} className={`flex-1 py-2.5 rounded-lg text-xs font-bold tracking-widest transition-all ${view === 'record' ? 'bg-rose-900/20 text-rose-500 shadow-md' : 'text-zinc-600 hover:text-zinc-400'}`}>RECORD</button>
-        <button onClick={() => setView('archive')} className={`flex-1 py-2.5 rounded-lg text-xs font-bold tracking-widest transition-all ${view === 'archive' ? 'bg-rose-900/20 text-rose-500 shadow-md' : 'text-zinc-600 hover:text-zinc-400'}`}>ARCHIVES</button>
+      <div className="flex gap-2 shrink-0">
+        <button onClick={() => setView('record')} className={`sov-chip flex-1 ${view === 'record' ? 'sov-chip-active' : ''}`}>RECORD</button>
+        <button onClick={() => setView('archive')} className={`sov-chip flex-1 ${view === 'archive' ? 'sov-chip-active' : ''}`}>ARCHIVES</button>
       </div>
 
       {view === 'record' && (
@@ -155,7 +155,7 @@ export function SovereignRecorder({ onNavigate }) {
                 <div key={idx} className="p-4 border border-zinc-800 rounded-xl bg-zinc-950 flex flex-col gap-3 shadow-md">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-mono text-zinc-400 truncate pr-4">🔒 {rec.name}</span>
-                    <button onClick={() => unlockAndPlay(rec)} className="shrink-0 bg-rose-900/30 text-rose-400 border border-rose-900/50 px-3 py-1.5 rounded-lg text-[10px] font-bold tracking-widest uppercase active:scale-95">
+                    <button onClick={() => unlockAndPlay(rec)} className="sov-btn sov-btn-sm bg-rose-900/30 text-rose-400 border-rose-900/50">
                       {isDecrypting && activePlayback.name === rec.name ? 'DECRYPTING...' : 'UNLOCK'}
                     </button>
                   </div>

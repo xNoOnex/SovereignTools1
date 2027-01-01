@@ -114,9 +114,9 @@ export function StealthCalc({ onNavigate }) {
       </div>
 
       {/* MULTI-CALC TABS */}
-      <div className="flex gap-2 bg-zinc-900/80 p-1.5 rounded-2xl border border-zinc-800 shrink-0 overflow-x-auto no-scrollbar shadow-inner">
+      <div className="flex gap-2 shrink-0 overflow-x-auto no-scrollbar">
         {['STANDARD', 'SCIENTIFIC', 'TIMESHEET', 'TAX'].map(tab => (
-          <button key={tab} onClick={() => setActiveTab(tab)} className={`flex-1 py-3 px-4 rounded-xl text-[10px] font-bold tracking-widest uppercase transition-all shrink-0 ${activeTab === tab ? 'theme-accent-bg text-black shadow-md' : 'text-zinc-400 hover:text-white'}`}>
+          <button key={tab} onClick={() => setActiveTab(tab)} className={`sov-chip ${activeTab === tab ? 'sov-chip-active' : ''}`}>
             {tab}
           </button>
         ))}
@@ -186,7 +186,7 @@ export function StealthCalc({ onNavigate }) {
                 <button onClick={() => removeShift(shift.id)} className="w-8 h-8 flex items-center justify-center bg-red-950/30 text-red-500 border border-red-900/50 rounded-lg active:scale-95">✕</button>
               </div>
             ))}
-            <button onClick={addShift} className="w-full py-4 bg-zinc-800 text-white font-black text-xs uppercase tracking-widest rounded-xl shadow active:scale-95 border border-zinc-700">
+            <button onClick={addShift} className="sov-btn sov-btn-secondary sov-btn-block">
               + Add Work Day
             </button>
           </div>
@@ -197,9 +197,9 @@ export function StealthCalc({ onNavigate }) {
       {activeTab === 'TAX' && (
         <div className="flex-1 flex flex-col space-y-4 animate-fadeIn overflow-y-auto">
           
-          <div className="flex gap-2 bg-black border border-zinc-800 p-1 rounded-2xl shrink-0 shadow-inner">
-            <button onClick={() => setTaxMode('INCOME')} className={`flex-1 py-2 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-all ${taxMode === 'INCOME' ? 'bg-zinc-800 text-white shadow' : 'text-zinc-500 hover:text-zinc-300'}`}>Income Auditor</button>
-            <button onClick={() => setTaxMode('FLAT')} className={`flex-1 py-2 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-all ${taxMode === 'FLAT' ? 'bg-zinc-800 text-white shadow' : 'text-zinc-500 hover:text-zinc-300'}`}>Flat / Sales</button>
+          <div className="flex gap-2 shrink-0">
+            <button onClick={() => setTaxMode('INCOME')} className={`sov-chip flex-1 ${taxMode === 'INCOME' ? 'sov-chip-active' : ''}`}>Income Auditor</button>
+            <button onClick={() => setTaxMode('FLAT')} className={`sov-chip flex-1 ${taxMode === 'FLAT' ? 'sov-chip-active' : ''}`}>Flat / Sales</button>
           </div>
 
           {taxMode === 'INCOME' ? (

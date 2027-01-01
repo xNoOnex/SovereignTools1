@@ -146,7 +146,7 @@ export function DataUtils({ onNavigate }) {
           </h1>
           <p className="text-xs text-zinc-500 font-mono mt-0.5">Offline Hash & Encoding Engine</p>
         </div>
-        <button onClick={() => onNavigate('home')} className="bg-zinc-900 border border-zinc-700 text-xs font-bold px-4 py-2 rounded-full hover:border-white transition-all active:scale-95">
+        <button onClick={() => onNavigate('home')} className="sov-btn sov-btn-secondary sov-btn-sm">
           Exit
         </button>
       </div>
@@ -157,11 +157,7 @@ export function DataUtils({ onNavigate }) {
           <button
             key={tab}
             onClick={() => handleTabChange(tab)}
-            className={`px-4 py-2.5 rounded-xl text-[10px] font-bold tracking-widest uppercase transition-all shrink-0 ${
-              activeTab === tab 
-                ? 'bg-cyan-500 text-black shadow-[0_0_15px_rgba(6,182,212,0.3)]' 
-                : 'bg-zinc-900/50 text-zinc-500 border border-zinc-800 hover:bg-zinc-800'
-            }`}
+            className={`sov-chip ${activeTab === tab ? 'sov-chip-active' : ''}`}
           >
             {tab}
           </button>
@@ -215,14 +211,10 @@ export function DataUtils({ onNavigate }) {
         <button 
           onClick={['FILE ENC', 'FILE DEC'].includes(activeTab) ? processFile : processText}
           disabled={isProcessing}
-          className={`w-full font-black py-4 rounded-2xl shadow-lg uppercase tracking-widest transition-all active:scale-95 flex items-center justify-center gap-2 ${
-            isProcessing 
-              ? 'bg-cyan-900 text-cyan-500 cursor-wait' 
-              : 'bg-cyan-500 hover:bg-cyan-400 text-black shadow-[0_0_20px_rgba(6,182,212,0.2)]'
-          }`}
+          className={`sov-btn sov-btn-block sov-btn-lg ${isProcessing ? 'sov-btn-secondary' : 'sov-btn-primary'}`}
         >
           {isProcessing ? (
-            <><span className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin"></span> Crunching...</>
+            <><span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></span> Crunching...</>
           ) : (
             <>⚡ Execute Operation</>
           )}
@@ -243,7 +235,7 @@ export function DataUtils({ onNavigate }) {
                 navigator.clipboard.writeText(outputText);
                 alert("Copied to clipboard.");
               }}
-              className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest hover:text-cyan-400 ml-1"
+              className="sov-btn sov-btn-secondary sov-btn-sm"
             >
               📋 Copy to Clipboard
             </button>

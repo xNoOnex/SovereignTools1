@@ -1,5 +1,4 @@
-import RippedMedia from './components/RippedMedia';
-import { useSecureStorage } from './hooks/useSecureStorage';
+import { RippedMedia } from './components/RippedMedia';
 import { SwarmComms } from './components/SwarmComms';
 import { SovereignQR } from './components/SovereignQR';
 import { Capacitor } from '@capacitor/core';
@@ -27,6 +26,7 @@ import { Vault } from './components/Vault';
 import { SovereignAudio } from './components/SovereignAudio';
 import { EncryptedDocs } from './components/EncryptedDocs';
 import UniversalExplorer from './components/UniversalExplorer';
+import CryptoTools from './components/CryptoTools';
 import { Settings } from './components/Settings';
 import { StorageProvider } from './context/StorageContext';
 import { SettingsProvider, useSettings } from './context/SettingsContext';
@@ -66,7 +66,7 @@ function AppContent() {
     }
   };
 
-  const [sessionMode] = useSecureStorage("sovereign_session_mode", "");
+  const sessionMode = (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('RAW_SESSION_STATE')) || '';
 
   
   // -- SOVEREIGN AUDIO BACKGROUND STATE --
@@ -187,7 +187,7 @@ function AppContent() {
                   </div>
                   <button 
                       onClick={() => setCurrentScreen('home')} 
-                      className="bg-red-950/40 border border-red-900 text-red-500 font-bold px-8 py-3 rounded-xl tracking-widest hover:bg-red-900 hover:text-white transition-all">
+                      className="sov-btn sov-btn-danger sov-btn-lg">
                       RESTART SUBSYSTEM
                   </button>
               </div>
@@ -204,16 +204,17 @@ function AppContent() {
           <span className="text-[9px] font-bold theme-accent-badge px-2 py-0.5 rounded-full uppercase">{mode}</span>
         </div>
         <div className="flex gap-2">
-          <button onClick={() => setShowSettings(true)} className="theme-glass-panel text-zinc-300 px-3 py-1.5 rounded-xl text-xs font-bold active:scale-95 flex items-center gap-1.5 shadow">
-            <span className="text-sm">⚙️</span> Settings
+          <button onClick={() => setShowSettings(true)} className="sov-btn sov-btn-ghost sov-btn-sm">
+            <span className="text-base leading-none">⚙️</span> Settings
           </button>
-          <button onClick={() => { setIsLocked(true); setCurrentScreen('home'); }} className="bg-red-950/40 border border-red-900/50 text-red-400 px-3 py-1.5 rounded-xl text-xs font-bold active:scale-95 flex items-center gap-1.5 shadow">
-            <span className="text-sm">🔒</span> Lock
+          <button onClick={() => { setIsLocked(true); setCurrentScreen('home'); }} className="sov-btn sov-btn-danger sov-btn-sm">
+            <span className="text-base leading-none">🔒</span> Lock
           </button>
         </div>
       </div>
 
       {currentScreen === 'crypto' && <CryptoTools onNavigate={navigateTo} />}
+      {currentScreen === 'ripped_media' && <RippedMedia onNavigate={navigateTo} />}
         {currentScreen === 'browser' && <SovereignBrowser onNavigate={navigateTo} />}
         {currentScreen === 'datautils' && <DataUtils onNavigate={navigateTo} />}
         {currentScreen === 'recorder' && <SovereignRecorder onNavigate={navigateTo} />}
@@ -263,9 +264,9 @@ function AppContent() {
       {currentScreen !== 'home' && !showSettings && (
         <button 
           onClick={() => navigateTo('home')} 
-          className="fixed bottom-6 left-1/2 transform -translate-x-1/2 w-14 h-14 bg-black/80 backdrop-blur-xl border border-zinc-700 rounded-full flex items-center justify-center text-2xl shadow-[0_0_20px_rgba(0,0,0,0.8)] z-50 active:scale-95 transition-transform hover:border-[var(--accent-text)] group"
+          className="fixed bottom-7 left-1/2 transform -translate-x-1/2 w-16 h-16 bg-black/85 backdrop-blur-xl border-2 border-zinc-600 rounded-full flex items-center justify-center text-3xl shadow-[0_0_24px_rgba(0,0,0,0.9)] z-50 active:scale-95 transition-transform hover:border-[var(--accent-text)] group"
         >
-          <span className="opacity-80 group-hover:opacity-100 transition-opacity">🏠</span>
+          <span className="opacity-90 group-hover:opacity-100 transition-opacity">🏠</span>
         </button>
       )}
     

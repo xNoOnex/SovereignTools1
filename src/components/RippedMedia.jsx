@@ -97,3 +97,5 @@ export function RippedMedia({ onNavigate }) {
         </div>
     );
 }
+
+export default RippedMedia;

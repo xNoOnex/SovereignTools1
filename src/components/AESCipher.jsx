@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import * as openpgp from "openpgp";
 
 export function AESCipher({ onNavigate, navigateTo }) {
     const navHandler = onNavigate || navigateTo;
@@ -56,6 +55,7 @@ export function AESCipher({ onNavigate, navigateTo }) {
         setIsGenerating(true);
         setPgpError("");
         try {
+            const openpgp = await import("openpgp");
             const { privateKey, publicKey } = await openpgp.generateKey({
                 type: 'ecc',
                 curve: 'curve25519',
@@ -77,6 +77,7 @@ export function AESCipher({ onNavigate, navigateTo }) {
             return;
         }
         try {
+            const openpgp = await import("openpgp");
             const publicKey = await openpgp.readKey({ armoredKey: recipientKey });
             const encrypted = await openpgp.encrypt({
                 message: await openpgp.createMessage({ text: pgpText }),
@@ -97,6 +98,7 @@ export function AESCipher({ onNavigate, navigateTo }) {
             return;
         }
         try {
+            const openpgp = await import("openpgp");
             let privateKeyObj = await openpgp.readPrivateKey({ armoredKey: decryptPrivKey });
             if (passphrase) {
                 privateKeyObj = await openpgp.decryptKey({
@@ -117,11 +119,11 @@ export function AESCipher({ onNavigate, navigateTo }) {
     };
 
     const handleAesProcess = async () => {
-        if (!aeskey || !aesText) return;
+        if (!aesKey || !aesText) return;
         try {
             const enc = new TextEncoder();
             // Securely hash the password into a 256-bit key
-            const keyHash = await window.crypto.subtle.digest('SHA-256', enc.encode(aeskey));
+            const keyHash = await window.crypto.subtle.digest('SHA-256', enc.encode(aesKey));
             const cryptoKey = await window.crypto.subtle.importKey('raw', keyHash, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
 
             if (aesMode === 'Encrypt') {
@@ -170,16 +172,16 @@ export function AESCipher({ onNavigate, navigateTo }) {
                     </h1>
                     <p className="text-xs text-zinc-500 font-mono mt-0.5">AES-256 GCM & OpenPGP Asymmetric Security</p>
                 </div>
-                <button onClick={() => navHandler("home")} className="bg-zinc-900 border border-zinc-700 text-xs font-bold px-4 py-2 rounded-full hover:border-white transition-all">Exit</button>
+                <button onClick={() => navHandler("home")} className="sov-btn sov-btn-secondary sov-btn-sm">Exit</button>
             </div>
 
             {/* Algorithm Selector */}
-            <div className="grid grid-cols-2 gap-3 bg-zinc-950 p-1.5 rounded-2xl border border-zinc-800 mb-6">
+            <div className="grid grid-cols-2 gap-3 mb-6">
                 {["OpenPGP", "AES-256 GCM"].map((tab) => (
                     <button
                         key={tab}
                         onClick={() => { setKeyTab(tab); setPgpError(""); }}
-                        className={`py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all ${keyTab === tab ? "bg-cyan-500 text-black shadow-[0_0_15px_rgba(6,182,212,0.3)]" : "text-zinc-500 hover:text-white"}`}
+                        className={`sov-chip ${keyTab === tab ? 'sov-chip-active' : ''}`}
                     >
                         {tab === "OpenPGP" ? "🔑 OpenPGP" : "🛡️ AES-256 GCM"}
                     </button>
@@ -202,12 +204,12 @@ export function AESCipher({ onNavigate, navigateTo }) {
             {keyTab === "OpenPGP" && (
                 <div className="space-y-6">
                     {/* Mode Sub-Tabs */}
-                    <div className="grid grid-cols-3 gap-2 bg-zinc-950 p-1.5 rounded-2xl border border-zinc-800">
+                    <div className="grid grid-cols-3 gap-2">
                         {["Encrypt", "Decrypt", "Keys"].map((m) => (
                             <button
                                 key={m}
                                 onClick={() => { setPgpMode(m); setPgpError(""); setPgpOutput(""); }}
-                                className={`py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all ${pgpMode === m ? "bg-zinc-800 text-cyan-400 border border-cyan-500/50" : "text-zinc-500 hover:text-white"}`}
+                                className={`sov-chip ${pgpMode === m ? 'sov-chip-active' : ''}`}
                             >
                                 {m === "Keys" ? "🔑 My Keys" : m === "Encrypt" ? "🔒 Encrypt" : "🔓 Decrypt"}
                             </button>
@@ -222,7 +224,7 @@ export function AESCipher({ onNavigate, navigateTo }) {
                                 <button
                                     onClick={generatePgpKeypair}
                                     disabled={isGenerating}
-                                    className="bg-cyan-500 hover:bg-cyan-400 text-black font-black text-xs px-4 py-2 rounded-xl uppercase tracking-wider disabled:opacity-50 active:scale-95 transition-all"
+                                    className="sov-btn sov-btn-primary sov-btn-sm"
                                 >
                                     {isGenerating ? "Generating..." : "⚡ Generate Pair"}
                                 </button>
@@ -257,13 +259,13 @@ export function AESCipher({ onNavigate, navigateTo }) {
                             <div className="flex gap-2 pt-2">
                                 <button
                                     onClick={() => handleSaveKeyring(pubKey, privKey)}
-                                    className="flex-1 bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs py-3 rounded-xl uppercase tracking-wider active:scale-95 transition-all"
+                                    className="sov-btn sov-btn-primary flex-1"
                                 >
                                     Save Keys to Storage
                                 </button>
                                 <button
                                     onClick={handleClearKeyring}
-                                    className="bg-zinc-900 hover:bg-red-900/60 text-zinc-400 hover:text-white border border-zinc-800 font-bold text-xs px-5 py-3 rounded-xl uppercase active:scale-95 transition-all"
+                                    className="sov-btn sov-btn-secondary"
                                 >
                                     Clear
                                 </button>
@@ -294,7 +296,7 @@ export function AESCipher({ onNavigate, navigateTo }) {
                             </div>
                             <button
                                 onClick={handlePgpEncrypt}
-                                className="w-full bg-cyan-500 hover:bg-cyan-400 text-black font-black text-xs py-3.5 rounded-xl uppercase tracking-wider active:scale-95 transition-all"
+                                className="sov-btn sov-btn-primary sov-btn-block sov-btn-lg"
                             >
                                 🔒 Generate PGP Payload
                             </button>
@@ -337,7 +339,7 @@ export function AESCipher({ onNavigate, navigateTo }) {
                             </div>
                             <button
                                 onClick={handlePgpDecrypt}
-                                className="w-full bg-cyan-500 hover:bg-cyan-400 text-black font-black text-xs py-3.5 rounded-xl uppercase tracking-wider active:scale-95 transition-all"
+                                className="sov-btn sov-btn-primary sov-btn-block sov-btn-lg"
                             >
                                 🔓 Decrypt Message
                             </button>
@@ -351,7 +353,7 @@ export function AESCipher({ onNavigate, navigateTo }) {
                                 <span className="text-[10px] font-black text-emerald-400 tracking-widest uppercase">PGP Output Payload</span>
                                 <button
                                     onClick={() => copyToClipboard(pgpOutput, "PAYLOAD")}
-                                    className="bg-emerald-500 hover:bg-emerald-400 text-black font-black text-[10px] px-3 py-1 rounded-lg uppercase"
+                                    className="sov-btn sov-btn-primary sov-btn-sm"
                                 >
                                     Copy Output
                                 </button>
@@ -374,7 +376,7 @@ export function AESCipher({ onNavigate, navigateTo }) {
                             <button
                                 key={m}
                                 onClick={() => { setAesMode(m); setAesOutput(""); }}
-                                className={`py-2 rounded-xl font-bold text-xs uppercase ${aesMode === m ? "bg-zinc-800 text-cyan-400 border border-cyan-500/50" : "text-zinc-500"}`}
+                                className={`sov-chip ${aesMode === m ? 'sov-chip-active' : ''}`}
                             >
                                 {m}
                             </button>
@@ -401,7 +403,7 @@ export function AESCipher({ onNavigate, navigateTo }) {
                     </div>
                     <button
                         onClick={handleAesProcess}
-                        className="w-full bg-cyan-500 hover:bg-cyan-400 text-black font-black text-xs py-3.5 rounded-xl uppercase tracking-wider active:scale-95 transition-all"
+                        className="sov-btn sov-btn-primary sov-btn-block sov-btn-lg"
                     >
                         {aesMode === "Encrypt" ? "🔒 Lock Payload" : "🔓 Unlock Payload"}
                     </button>

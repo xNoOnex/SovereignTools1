@@ -3,6 +3,16 @@ import { registerPlugin } from '@capacitor/core';
 
 const SovereignGatt = registerPlugin('SovereignGatt');
 
+// Chunked base64 encoder — avoids blowing the JS call stack on large ledgers.
+function bytesToBase64(bytes) {
+  let binary = '';
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(binary);
+}
+
 class BleMeshService {
   constructor() {
     this.isActive = false;
@@ -80,13 +90,22 @@ class BleMeshService {
 
       const payloadString = JSON.stringify({ type: 'SWARM_SYNC', data: Ledgers });
       const encoder = new TextEncoder();
-      const data = encoder.encode(payloadString);
+      const payloadBytes = encoder.encode(payloadString);
+      
+      // Frame the payload as SOV1:<b64len>:<base64>.
+      // The Java receiver (SovereignGattPlugin) reassembles chunks using this
+      // length-prefixed ASCII frame, so arbitrary chunk boundaries are safe and
+      // multi-byte UTF-8 can never be split mid-character.
+      const base64Payload = bytesToBase64(payloadBytes);
+      const frame = `SOV1:${base64Payload.length}:${base64Payload}`;
+      const frameBytes = encoder.encode(frame); // pure ASCII
       
       // CHUNKED DISPATCHER (Safety margin: MTU - 3 bytes for ATT header)
-      const chunkSize = Math.max(20, mtu - 3); 
-      for (let i = 0; i < data.length; i += chunkSize) {
-        const chunk = data.slice(i, i + chunkSize);
-        const dataView = new DataView(chunk.buffer);
+      const chunkSize = Math.max(20, mtu - 3);
+      for (let i = 0; i < frameBytes.length; i += chunkSize) {
+        const end = Math.min(i + chunkSize, frameBytes.length);
+        const chunk = frameBytes.subarray(i, end);
+        const dataView = new DataView(chunk.buffer, chunk.byteOffset, chunk.byteLength);
         await BleClient.write(deviceId, this.SERVICE_UUID, this.CHAR_UUID, dataView);
         await new Promise(r => setTimeout(r, 15)); // Prevent buffer overflow on peer
       }

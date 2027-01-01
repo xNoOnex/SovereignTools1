@@ -1,5 +1,4 @@
 import { Filesystem, Directory } from '@capacitor/filesystem';
-import { Innertube } from 'youtubei.js/web';
 import React, { useState, useEffect, useRef } from 'react';
 import { registerPlugin } from '@capacitor/core';
 
@@ -120,6 +119,7 @@ export function SovereignBrowser({ onNavigate }) {
 
                     if (targetLower.includes('youtube.com') || targetLower.includes('youtu.be')) {
                         let videoId = targetLower.includes('youtu.be/') ? info.url.split('youtu.be/')[1].split('?')[0] : targetLower.includes('/shorts/') ? info.url.split('/shorts/')[1].split('?')[0] : new URL(info.url).searchParams.get('v');
+                        const { Innertube } = await import('youtubei.js/web');
                         const yt = await Innertube.create();
                         const ytInfo = await yt.getInfo(videoId);
                         sanitizedTitle = (ytInfo.basic_info.title || `yt_${videoId}`).replace(/[^a-zA-Z0-9_-]/g, '_').substring(0, 40);
@@ -185,6 +185,7 @@ export function SovereignBrowser({ onNavigate }) {
 
                 if (targetLower.includes('youtube.com') || targetLower.includes('youtu.be')) {
                     let videoId = targetLower.includes('youtu.be/') ? info.url.split('youtu.be/')[1].split('?')[0] : targetLower.includes('/shorts/') ? info.url.split('/shorts/')[1].split('?')[0] : new URL(info.url).searchParams.get('v');
+                    const { Innertube } = await import('youtubei.js/web');
                     const yt = await Innertube.create();
                     const ytInfo = await yt.getInfo(videoId);
                     sanitizedTitle = (ytInfo.basic_info.title || `yt_${videoId}`).replace(/[^a-zA-Z0-9_-]/g, '_').substring(0, 40);
@@ -235,7 +236,7 @@ export function SovereignBrowser({ onNavigate }) {
                     <div className="flex items-center gap-2 bg-zinc-950 p-2 rounded-xl border border-cyan-900/50 shadow-inner w-full max-w-sm">
                         <span className="text-lg pl-2">🔑</span>
                         <input type="password" value={vaultKey} onChange={(e) => setVaultKey(e.target.value)} placeholder="Vault Key..." className="flex-grow bg-transparent text-sm font-mono text-cyan-400 focus:outline-none placeholder:text-zinc-600 px-2" />
-                        <button onClick={unlockVault} className="bg-cyan-900/30 text-cyan-400 border border-cyan-900/50 px-4 py-2 rounded-lg text-xs font-bold tracking-widest uppercase active:scale-95 transition-all">UNLOCK</button>
+                        <button onClick={unlockVault} className="sov-btn sov-btn-sm bg-cyan-900/30 text-cyan-400 border-cyan-900/50">UNLOCK</button>
                     </div>
                 </div>
             ) : (
@@ -243,7 +244,7 @@ export function SovereignBrowser({ onNavigate }) {
                     
                     <div className="flex justify-between items-center mb-6 border-b border-zinc-800 pb-4">
                         <h2 className="text-xl font-black text-white tracking-tight">Stealth<span className="text-cyan-500">Dashboard</span></h2>
-                        <button onClick={() => onNavigate('home')} className="bg-zinc-900 text-rose-400 font-bold text-xs uppercase tracking-widest px-4 py-2 rounded-lg hover:bg-zinc-800">Exit</button>
+                        <button onClick={() => onNavigate('home')} className="sov-btn sov-btn-danger sov-btn-sm">Exit</button>
                     </div>
 
                     <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-3">Active Tabs</h3>
@@ -259,8 +260,9 @@ export function SovereignBrowser({ onNavigate }) {
                                 </div>
                             </div>
                         ))}
-                        <button onClick={createNewTab} className="bg-zinc-900 border border-zinc-800 border-dashed rounded-xl flex items-center justify-center hover:bg-zinc-800 text-zinc-500 hover:text-cyan-400 text-3xl pb-2 transition-all">
-                            +
+                        <button onClick={createNewTab} className="sov-tile items-center justify-center text-center">
+                            <span className="text-3xl text-zinc-500">+</span>
+                            <span className="sov-tile-label text-xs">NEW TAB</span>
                         </button>
                     </div>
 

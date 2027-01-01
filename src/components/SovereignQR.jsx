@@ -136,15 +136,15 @@ export function SovereignQR({ onNavigate, onScanSuccess }) {
           <p className="text-xs text-zinc-500 font-mono mt-0.5">Multi-Format Payload Engine</p>
         </div>
         {!onScanSuccess && (
-          <button onClick={() => onNavigate('home')} className="bg-zinc-900 border border-zinc-700 text-xs font-bold px-4 py-2 rounded-full hover:border-white transition-all">
+          <button onClick={() => onNavigate('home')} className="sov-btn sov-btn-secondary sov-btn-sm">
             Exit
           </button>
         )}
       </div>
 
       <div className="flex gap-2 mb-6">
-        <button onClick={() => setActiveTab('generate')} className={`flex-1 py-3 rounded-xl font-bold text-xs uppercase tracking-widest transition-all ${activeTab === 'generate' ? 'bg-cyan-600 text-white' : 'bg-zinc-900 text-zinc-500'}`}>Generate</button>
-        <button onClick={() => setActiveTab('scan')} className={`flex-1 py-3 rounded-xl font-bold text-xs uppercase tracking-widest transition-all ${activeTab === 'scan' ? 'bg-amber-500 text-black' : 'bg-zinc-900 text-zinc-500'}`}>Scan</button>
+        <button onClick={() => setActiveTab('generate')} className={`sov-chip flex-1 ${activeTab === 'generate' ? 'sov-chip-active' : ''}`}>Generate</button>
+        <button onClick={() => setActiveTab('scan')} className={`sov-chip flex-1 ${activeTab === 'scan' ? 'sov-chip-active' : ''}`}>Scan</button>
       </div>
 
       {activeTab === 'generate' && (
@@ -259,7 +259,7 @@ export function SovereignQR({ onNavigate, onScanSuccess }) {
               />
               <button 
                 onClick={handleSaveToVault}
-                className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs py-3 rounded-xl uppercase tracking-wider active:scale-95 transition-all shadow-lg"
+                className="sov-btn sov-btn-primary sov-btn-block sov-btn-lg"
               >
                 💾 Save to Vault
               </button>

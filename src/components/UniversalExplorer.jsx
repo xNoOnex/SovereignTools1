@@ -115,7 +115,7 @@ export default function UniversalExplorer({ onBack }) {
         </div>
         <button 
           onClick={onBack}
-          className="px-3 py-1.5 text-xs bg-gray-800 hover:bg-gray-700 rounded border border-gray-700 font-mono"
+          className="sov-btn sov-btn-secondary sov-btn-sm"
         >
           CLOSE
         </button>
@@ -125,7 +125,7 @@ export default function UniversalExplorer({ onBack }) {
         <button
           onClick={navigateUp}
           disabled={currentPath === ROOT_PATH}
-          className="px-3 py-2 bg-gray-800 hover:bg-gray-700 disabled:opacity-40 disabled:hover:bg-gray-800 text-xs font-mono rounded border border-gray-700 flex items-center gap-1"
+          className="sov-btn sov-btn-secondary sov-btn-sm"
         >
           ⬆️ UP
         </button>
@@ -138,7 +138,7 @@ export default function UniversalExplorer({ onBack }) {
         />
         <button
           onClick={() => loadDirectory(currentPath)}
-          className="px-3 py-2 bg-emerald-950/60 hover:bg-emerald-900/60 text-emerald-400 border border-emerald-800/80 rounded text-xs font-mono"
+          className="sov-btn sov-btn-sm bg-emerald-950/60 text-emerald-400 border-emerald-800/80"
         >
           RESCAN
         </button>
@@ -159,7 +159,7 @@ export default function UniversalExplorer({ onBack }) {
             </div>
             <button 
               onClick={() => setSelectedFile(null)}
-              className="text-xs font-mono px-2 py-1 bg-gray-800 hover:bg-gray-700 rounded"
+              className="sov-icon-btn !w-11 !h-11"
             >
               ✕
             </button>
@@ -191,7 +191,7 @@ export default function UniversalExplorer({ onBack }) {
               </p>
               <button
                 onClick={() => openNativeExternal(selectedFile.path)}
-                className="px-4 py-2 bg-emerald-900/80 hover:bg-emerald-800 text-emerald-200 border border-emerald-600 rounded text-xs font-mono font-bold"
+                className="sov-btn bg-emerald-900/80 text-emerald-200 border-emerald-600"
               >
                 🔓 OPEN IN SYSTEM APP
               </button>

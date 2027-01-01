@@ -514,30 +514,26 @@ export function SecureGallery({ onNavigate }) {
           <button
             onClick={() => fileInputRef.current?.click()}
             disabled={isScanning || isImporting}
-            className="bg-cyan-600/20 border border-cyan-500 text-cyan-300 px-3 py-1.5 rounded-xl text-[10px] font-bold uppercase tracking-wider active:scale-95"
+            className="sov-btn sov-btn-sm bg-cyan-600/20 border-cyan-500 text-cyan-300"
           >
             + Import
           </button>
           <button
             onClick={triggerRandomize}
-            className={`px-2.5 py-1.5 rounded-xl text-[10px] font-bold uppercase border ${
-              isRandom ? 'bg-purple-600/30 border-purple-400 text-purple-300' : 'bg-zinc-900 border-zinc-700 text-zinc-400'
-            }`}
+            className={`sov-btn sov-btn-sm ${isRandom ? 'bg-purple-600/30 border-purple-400 text-purple-300' : 'sov-btn-secondary'}`}
           >
             🔀 Shuffle
           </button>
           <button
             onClick={() => { setSelectMode(!selectMode); setSelectedPaths([]); }}
-            className={`px-2.5 py-1.5 rounded-xl text-[10px] font-bold uppercase border ${
-              selectMode ? 'bg-amber-600/30 border-amber-400 text-amber-300' : 'bg-zinc-900 border-zinc-700 text-zinc-400'
-            }`}
+            className={`sov-btn sov-btn-sm ${selectMode ? 'bg-amber-600/30 border-amber-400 text-amber-300' : 'sov-btn-secondary'}`}
           >
             {selectMode ? 'Cancel' : 'Select'}
           </button>
           <button
             onClick={runGlobalScan}
             disabled={isScanning}
-            className="bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 rounded-xl text-[10px] font-bold uppercase text-zinc-300 active:scale-95"
+            className="sov-btn sov-btn-secondary sov-btn-sm"
           >
             {isScanning ? '...' : 'Rescan'}
           </button>
@@ -570,7 +566,7 @@ export function SecureGallery({ onNavigate }) {
           <button
             onClick={() => handleDeleteFiles(displayedMedia.filter(f => selectedPaths.includes(f.path)))}
             disabled={!selectedPaths.length}
-            className="px-3 py-1 bg-red-600/30 border border-red-500 text-red-300 rounded-lg text-[10px] font-bold uppercase disabled:opacity-40"
+            className="sov-btn sov-btn-danger sov-btn-sm"
           >
             🗑️ Delete Selected
           </button>
@@ -578,14 +574,12 @@ export function SecureGallery({ onNavigate }) {
       )}
 
       {/* Media Filter Tabs */}
-      <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
+      <div className="flex gap-2 overflow-x-auto no-scrollbar">
         {['ALL', 'VAULT', 'IMAGE', 'VIDEO', 'GIF'].map(type => (
           <button
             key={type}
             onClick={() => { setMediaFilter(type); setVisibleLimit(24); }}
-            className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase shrink-0 ${
-              mediaFilter === type ? 'bg-cyan-500 text-black font-black' : 'bg-zinc-900 text-zinc-400 border border-zinc-800'
-            }`}
+            className={`sov-chip ${mediaFilter === type ? 'sov-chip-active' : ''}`}
           >
             {type === 'VAULT' ? '🔒 AES Vault' : type}
           </button>
@@ -646,7 +640,7 @@ export function SecureGallery({ onNavigate }) {
           {displayedMedia.length > visibleLimit && (
             <button
               onClick={() => setVisibleLimit(l => l + 24)}
-              className="w-full py-3 bg-zinc-900 border border-zinc-700 text-cyan-400 font-bold text-xs uppercase rounded-xl active:scale-95"
+              className="sov-btn sov-btn-secondary sov-btn-block"
             >
               Load More ({displayedMedia.length - visibleLimit} remaining)
             </button>
@@ -667,7 +661,7 @@ export function SecureGallery({ onNavigate }) {
               </div>
               <button
                 onClick={() => { setIsSlideshow(false); setSelectedIndex(null); }}
-                className="px-4 py-2 bg-red-600/20 border border-red-500 text-red-300 rounded-xl text-xs font-black uppercase shrink-0"
+                className="sov-btn sov-btn-danger sov-btn-sm shrink-0"
               >
                 ✕ EXIT
               </button>
@@ -739,14 +733,14 @@ export function SecureGallery({ onNavigate }) {
           <div className="p-3 pb-6 bg-zinc-950/95 border-t border-zinc-800 flex justify-between items-center z-30">
             <button
               onClick={() => openNativeEditor(currentFile)}
-              className="px-4 py-2 bg-cyan-600/20 border border-cyan-500 text-cyan-300 rounded-xl text-xs font-bold uppercase"
+              className="sov-btn sov-btn-primary"
             >
               ✎ Edit Image
             </button>
             <div className="w-14" />
             <button
               onClick={() => handleDeleteFiles([currentFile])}
-              className="px-4 py-2 bg-red-600/20 border border-red-500 text-red-400 rounded-xl text-xs font-bold uppercase"
+              className="sov-btn sov-btn-danger"
             >
               🗑️ Delete
             </button>

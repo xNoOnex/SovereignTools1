@@ -28,7 +28,7 @@ export function Shredder({ onNavigate }) {
 
   const forceRequestShizuku = async () => {
     try {
-      const res = await ShizukuRunner.requestPermission();
+      const res = await ShizukuRunner.forceShizukuLink();
       setShizukuGranted(res.granted);
       if (res.granted) {
           alert("Shizuku Permission Granted!");
@@ -103,12 +103,12 @@ export function Shredder({ onNavigate }) {
             <h4 className="text-xs font-bold text-white uppercase tracking-widest">Execution Engine</h4>
             <p className="text-[10px] font-mono mt-1 text-zinc-400">Shizuku Root Bridge</p>
             </div>
-            <button onClick={checkShizuku} className={`px-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-widest shadow ${shizukuGranted ? 'bg-emerald-600' : 'bg-red-600'}`}>
+            <button onClick={checkShizuku} className={`sov-btn sov-btn-sm ${shizukuGranted ? 'bg-emerald-600 border-emerald-400 text-black' : 'sov-btn-danger-solid'}`}>
             {shizukuGranted ? 'CONNECTED' : 'CHECK STATUS'}
             </button>
         </div>
         {!shizukuGranted && (
-            <button onClick={forceRequestShizuku} className="w-full py-3 bg-zinc-900 border border-zinc-700 rounded-xl text-xs font-bold text-white uppercase tracking-widest active:scale-95 shadow">
+            <button onClick={forceRequestShizuku} className="sov-btn sov-btn-secondary sov-btn-block">
                 Force Permission Request
             </button>
         )}
@@ -120,7 +120,7 @@ export function Shredder({ onNavigate }) {
             <h3 className="text-xs font-bold text-red-400 uppercase tracking-widest mb-1">Target Selection</h3>
             <p className="text-[10px] text-zinc-500 font-mono">Select a file from storage or enter absolute path.</p>
           </div>
-          <button onClick={() => setShowPicker(!showPicker)} className="bg-zinc-800 border border-zinc-700 text-xs font-bold px-4 py-2 rounded-xl active:scale-95 shadow">
+          <button onClick={() => setShowPicker(!showPicker)} className="sov-btn sov-btn-secondary sov-btn-sm">
             {showPicker ? 'Close Picker' : '📂 Pick File'}
           </button>
         </div>
@@ -132,7 +132,7 @@ export function Shredder({ onNavigate }) {
               {filteredFiles.length === 0 ? (
                 <div className="flex flex-col gap-2 items-center text-center text-zinc-600 font-mono text-xs py-4">
                     <span>No files found.</span>
-                    <button onClick={runGlobalScan} className="bg-zinc-800 text-white px-4 py-2 rounded-lg text-[10px] uppercase font-bold border border-zinc-700">Run Global Rescan</button>
+                    <button onClick={runGlobalScan} className="sov-btn sov-btn-secondary sov-btn-sm">Run Global Rescan</button>
                 </div>
               ) : (
                 filteredFiles.map((file, idx) => (
@@ -157,7 +157,7 @@ export function Shredder({ onNavigate }) {
         <button 
           onClick={executeNuke} 
           disabled={loading || !shizukuGranted || !filePath} 
-          className="w-full py-5 bg-red-600 hover:bg-red-500 text-white font-black text-sm uppercase tracking-[0.2em] rounded-xl shadow-[0_0_20px_rgba(239,68,68,0.4)] active:scale-95 disabled:opacity-50 disabled:shadow-none transition-all"
+          className="sov-btn sov-btn-danger-solid sov-btn-block sov-btn-xl"
         >
           {loading ? 'EXECUTING NUKE...' : '🔥 ANNIHILATE TARGET'}
         </button>

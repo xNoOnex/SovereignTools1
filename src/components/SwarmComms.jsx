@@ -106,7 +106,7 @@ export function SwarmComms({ onNavigate }) {
             <div className="flex items-center justify-between p-6 pb-4 bg-zinc-950/80 border-b border-zinc-900 shrink-0">
                 <div className="flex items-center gap-4">
                     {!activeSwarm && (
-                        <button onClick={() => onNavigate('home')} className="w-10 h-10 bg-zinc-900 rounded-full flex items-center justify-center border border-zinc-800 text-zinc-400 hover:text-white transition-all active:scale-95 shrink-0">
+                        <button onClick={() => onNavigate('home')} className="sov-icon-btn shrink-0">
                             ←
                         </button>
                     )}
@@ -120,7 +120,7 @@ export function SwarmComms({ onNavigate }) {
                     </div>
                 </div>
                 {activeSwarm && (
-                    <button onClick={handleLock} className="px-4 py-2 bg-red-950/40 border border-red-900 text-red-500 rounded-lg text-[10px] font-black tracking-widest uppercase hover:bg-red-900/60 active:scale-95 transition-all">
+                    <button onClick={handleLock} className="sov-btn sov-btn-danger sov-btn-sm">
                         LOCK VAULT
                     </button>
                 )}
@@ -147,7 +147,7 @@ export function SwarmComms({ onNavigate }) {
                                     {!showDestruct ? (
                                         <button 
                                             onClick={() => setShowDestruct(true)} 
-                                            className="bg-red-900/60 border border-red-500/50 text-red-200 py-2 rounded-lg mt-1 hover:bg-red-500 hover:text-black transition-all active:scale-95"
+                                            className="sov-btn sov-btn-sm sov-btn-block mt-1 bg-red-900/60 border-red-500/50 text-red-200 hover:bg-red-500 hover:text-black"
                                         >
                                             INITIATE LEDGER DESTRUCTION
                                         </button>
@@ -162,7 +162,7 @@ export function SwarmComms({ onNavigate }) {
                                             />
                                             <button 
                                                 onClick={executeDestruct}
-                                                className="w-16 bg-red-600 text-black font-black rounded-lg hover:bg-red-500 active:scale-95 transition-all"
+                                                className="sov-btn sov-btn-danger-solid sov-btn-sm"
                                             >
                                                 EXEC
                                             </button>
@@ -185,7 +185,7 @@ export function SwarmComms({ onNavigate }) {
                                 onChange={(e) => setPassphrase(e.target.value)}
                                 className="w-full bg-zinc-950 border border-zinc-800 rounded-lg p-3 text-[12px] text-zinc-300 font-mono focus:outline-none focus:border-orange-500/50 mb-4"
                             />
-                            <button onClick={handleUnlock} className="w-full bg-orange-900/60 border border-orange-500/50 text-orange-400 py-3 rounded-xl text-[10px] font-black tracking-widest hover:bg-orange-500 hover:text-black transition-all shadow-inner active:scale-95">
+                            <button onClick={handleUnlock} className="sov-btn sov-btn-block sov-btn-lg bg-orange-900/60 border-orange-500/50 text-orange-400 hover:bg-orange-500 hover:text-black">
                                 UNLOCK / FORGE SWARM
                             </button>
                         </div>
@@ -243,7 +243,7 @@ export function SwarmComms({ onNavigate }) {
                             />
                             <button 
                                 onClick={handleSend}
-                                className="w-12 bg-orange-500 rounded-xl flex items-center justify-center hover:bg-orange-400 active:scale-95 transition-all shrink-0"
+                                className="sov-icon-btn bg-orange-500 text-black border-orange-400 shrink-0"
                             >
                                 <span className="text-black text-lg">↑</span>
                             </button>

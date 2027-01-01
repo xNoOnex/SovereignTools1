@@ -52,7 +52,7 @@ export function SovereignAudio({ globalTrackIndex, isPlaying, handlePlayTrack, t
           <h2 className="text-2xl font-black flex items-center gap-3"><span className="text-3xl text-cyan-400">🎧</span> Sovereign Audio</h2>
           <p className="text-xs text-zinc-400 mt-1">Global background media engine ({audioFiles.length} tracks)</p>
         </div>
-        <button onClick={runGlobalScan} className="bg-zinc-900 border border-zinc-700 px-3 py-1.5 rounded-xl text-[10px] font-bold uppercase tracking-widest active:scale-95">Rescan</button>
+        <button onClick={runGlobalScan} className="sov-btn sov-btn-secondary sov-btn-sm">Rescan</button>
       </div>
 
       {currentTrack && (
@@ -63,7 +63,7 @@ export function SovereignAudio({ globalTrackIndex, isPlaying, handlePlayTrack, t
               <h3 className="text-sm font-bold text-white truncate mt-0.5">{currentTrack.name}</h3>
               <span className="text-[9px] font-mono text-zinc-500">{currentTrack.folder}</span>
             </div>
-            <button onClick={stopAudio} className="text-xs font-mono text-zinc-500 hover:text-white bg-black px-2 py-1 rounded-lg border border-zinc-800">STOP ⏹</button>
+            <button onClick={stopAudio} className="sov-btn sov-btn-secondary sov-btn-sm">STOP ⏹</button>
           </div>
           <div className="flex items-center justify-center gap-4 pt-2">
             <button onClick={handlePrevTrack} className="w-10 h-10 bg-black rounded-full border border-zinc-800 flex items-center justify-center text-xs active:scale-95">⏮</button>
@@ -77,9 +77,9 @@ export function SovereignAudio({ globalTrackIndex, isPlaying, handlePlayTrack, t
         </div>
       )}
 
-      <div className="flex gap-2 bg-zinc-900/80 p-1.5 rounded-2xl border border-zinc-800 shrink-0 shadow-inner">
-        <button onClick={() => setActiveTab('LIBRARY')} className={`flex-1 py-2.5 rounded-xl text-[10px] font-bold tracking-widest uppercase transition-all ${activeTab === 'LIBRARY' ? 'bg-cyan-500 text-black shadow-md' : 'text-zinc-400'}`}>Library ({audioFiles.length})</button>
-        <button onClick={() => setActiveTab('PLAYLISTS')} className={`flex-1 py-2.5 rounded-xl text-[10px] font-bold tracking-widest uppercase transition-all ${activeTab === 'PLAYLISTS' ? 'bg-cyan-500 text-black shadow-md' : 'text-zinc-400'}`}>Playlists ({playlists.length})</button>
+      <div className="flex gap-2 shrink-0">
+        <button onClick={() => setActiveTab('LIBRARY')} className={`sov-chip flex-1 ${activeTab === 'LIBRARY' ? 'sov-chip-active' : ''}`}>Library ({audioFiles.length})</button>
+        <button onClick={() => setActiveTab('PLAYLISTS')} className={`sov-chip flex-1 ${activeTab === 'PLAYLISTS' ? 'sov-chip-active' : ''}`}>Playlists ({playlists.length})</button>
       </div>
 
       {activeTab === 'LIBRARY' && (
@@ -122,7 +122,7 @@ export function SovereignAudio({ globalTrackIndex, isPlaying, handlePlayTrack, t
         <div className="space-y-4 animate-fadeIn">
           <div className="flex gap-2">
             <input type="text" value={newPlaylistName} onChange={e => setNewPlaylistName(e.target.value)} placeholder="New playlist name..." className="flex-1 bg-black border border-zinc-800 rounded-xl px-4 py-2.5 text-xs text-white font-mono focus:outline-none focus:border-cyan-500" />
-            <button onClick={createPlaylist} className="bg-cyan-600 text-white font-bold text-[10px] px-4 py-2.5 rounded-xl uppercase tracking-widest active:scale-95">Create</button>
+            <button onClick={createPlaylist} className="sov-btn sov-btn-primary sov-btn-sm">Create</button>
           </div>
           <div className="space-y-3">
             {playlists.map(pl => (

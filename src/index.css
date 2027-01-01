@@ -42,6 +42,183 @@
 .theme-accent-text { color: var(--accent-text) !important; }
 .theme-glass-panel { border-color: var(--glass-border) !important; }
 
+/* ================================================================
+   SOVEREIGN BUTTON SYSTEM
+   Every tappable control is >= 48px tall (Android Material minimum).
+   Defined in the components layer so Tailwind utilities still win.
+   ================================================================ */
+@layer components {
+
+  .sov-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    padding: 0.75rem 1.25rem;
+    border-radius: 0.875rem;
+    border: 1px solid transparent;
+    background: transparent;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1.1;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 120ms ease, background-color 150ms ease,
+                border-color 150ms ease, color 150ms ease, opacity 150ms ease;
+  }
+  .sov-btn:active { transform: scale(0.96); }
+  .sov-btn:disabled { opacity: 0.45; pointer-events: none; }
+
+  /* Filled accent — the "do it" button */
+  .sov-btn-primary {
+    background-color: var(--accent-bg);
+    color: #000;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+  }
+
+  /* Dark surface with a visible border */
+  .sov-btn-secondary {
+    background-color: #18181b;
+    border-color: #3f3f46;
+    color: #e4e4e7;
+  }
+
+  /* Header / low-emphasis control */
+  .sov-btn-ghost {
+    background-color: rgba(24, 24, 27, 0.9);
+    border-color: var(--glass-border);
+    color: #e4e4e7;
+  }
+
+  /* Destructive actions */
+  .sov-btn-danger {
+    background-color: rgba(127, 29, 29, 0.35);
+    border-color: rgba(239, 68, 68, 0.55);
+    color: #f87171;
+  }
+  .sov-btn-danger-solid {
+    background-color: #dc2626;
+    border-color: #ef4444;
+    color: #ffffff;
+  }
+
+  /* Size modifiers */
+  .sov-btn-sm {
+    min-height: 44px;
+    padding: 0.625rem 1rem;
+    font-size: 0.75rem;
+    border-radius: 0.75rem;
+  }
+  .sov-btn-lg {
+    min-height: 56px;
+    padding: 1rem 1.5rem;
+    font-size: 0.9375rem;
+    border-radius: 1rem;
+  }
+  .sov-btn-xl {
+    min-height: 64px;
+    padding: 1.125rem 1.75rem;
+    font-size: 1rem;
+    border-radius: 1.125rem;
+  }
+  .sov-btn-block { width: 100%; }
+
+  /* Round icon-only control (48px) */
+  .sov-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 9999px;
+    background-color: rgba(24, 24, 27, 0.85);
+    border: 1px solid #3f3f46;
+    color: #e4e4e7;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 120ms ease, border-color 150ms ease;
+  }
+  .sov-icon-btn:active { transform: scale(0.92); }
+
+  /* Tab / filter chips */
+  .sov-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.625rem 1.125rem;
+    border-radius: 0.875rem;
+    border: 1px solid #27272a;
+    background-color: #09090b;
+    color: #a1a1aa;
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: all 150ms ease;
+  }
+  .sov-chip-active {
+    background-color: var(--accent-bg);
+    border-color: transparent;
+    color: #000;
+  }
+
+  /* Home dashboard tool tile */
+  .sov-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    min-height: 132px;
+    padding: 1.125rem;
+    border-radius: 1.25rem;
+    border: 1px solid #27272a;
+    background-color: rgba(24, 24, 27, 0.85);
+    text-align: left;
+    overflow: hidden;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 120ms ease, border-color 150ms ease,
+                background-color 150ms ease;
+  }
+  .sov-tile:active { transform: scale(0.97); }
+  .sov-tile:hover {
+    border-color: var(--accent-text);
+    background-color: rgba(39, 39, 42, 0.9);
+  }
+  .sov-tile-icon {
+    font-size: 2.25rem;
+    line-height: 1;
+    margin-bottom: 0.75rem;
+  }
+  .sov-tile-label {
+    font-size: 0.9375rem;
+    font-weight: 800;
+    line-height: 1.2;
+    color: #ffffff;
+    margin-bottom: 0.375rem;
+  }
+  .sov-tile-desc {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.6875rem;
+    line-height: 1.35;
+    color: #a1a1aa;
+  }
+
+}
+
 /* Mobile Overlap & Sticky Header Hotfix */
 @media (max-width: 768px) {
   main .sticky,

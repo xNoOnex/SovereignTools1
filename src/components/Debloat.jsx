@@ -91,7 +91,7 @@ export function Debloat({ onNavigate }) {
                  <span className="text-[10px] text-orange-500 font-bold bg-orange-950/40 px-2 py-0.5 rounded border border-orange-900/50 uppercase">Root Context</span>
              </div>
          </div>
-         <button onClick={() => typeof onNavigate === 'function' ? onNavigate('home') : null} className="w-8 h-8 rounded-full bg-zinc-900 flex items-center justify-center border border-zinc-700 active:scale-95 text-zinc-400 font-black">✕</button>
+         <button onClick={() => typeof onNavigate === 'function' ? onNavigate('home') : null} className="sov-icon-btn font-black">✕</button>
       </div>
 
       <details className="bg-zinc-950 border border-zinc-800 p-4 rounded-2xl mb-3 shrink-0 shadow-lg z-10 group">
@@ -131,18 +131,18 @@ export function Debloat({ onNavigate }) {
                       <div className="flex gap-2 mt-2">
                           {item.state === 'enabled' && (
                               <>
-                                  <button onClick={() => handleAction('disable', item.pkg)} className="flex-1 bg-amber-950/20 hover:bg-amber-950/40 text-amber-500 border border-amber-900/50 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest active:scale-95 transition-all">Disable</button>
-                                  <button onClick={() => handleAction('uninstall', item.pkg)} className="flex-1 bg-rose-950/20 hover:bg-rose-950/40 text-rose-500 border border-rose-900/50 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest active:scale-95 transition-all">Uninstall</button>
+                                  <button onClick={() => handleAction('disable', item.pkg)} className="sov-btn sov-btn-sm flex-1 bg-amber-950/20 border-amber-900/50 text-amber-500">Disable</button>
+                                  <button onClick={() => handleAction('uninstall', item.pkg)} className="sov-btn sov-btn-sm flex-1 bg-rose-950/20 border-rose-900/50 text-rose-500">Uninstall</button>
                               </>
                           )}
                           {item.state === 'disabled' && (
                               <>
-                                  <button onClick={() => handleAction('enable', item.pkg)} className="flex-1 bg-emerald-950/20 hover:bg-emerald-950/40 text-emerald-500 border border-emerald-900/50 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest active:scale-95 transition-all">Enable</button>
-                                  <button onClick={() => handleAction('uninstall', item.pkg)} className="flex-1 bg-rose-950/20 hover:bg-rose-950/40 text-rose-500 border border-rose-900/50 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest active:scale-95 transition-all">Uninstall</button>
+                                  <button onClick={() => handleAction('enable', item.pkg)} className="sov-btn sov-btn-sm flex-1 bg-emerald-950/20 border-emerald-900/50 text-emerald-500">Enable</button>
+                                  <button onClick={() => handleAction('uninstall', item.pkg)} className="sov-btn sov-btn-sm flex-1 bg-rose-950/20 border-rose-900/50 text-rose-500">Uninstall</button>
                               </>
                           )}
                           {item.state === 'uninstalled' && (
-                              <button onClick={() => handleAction('reinstall', item.pkg)} className="flex-1 bg-cyan-950/20 hover:bg-cyan-950/40 text-cyan-500 border border-cyan-900/50 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest active:scale-95 transition-all">Reinstall (Keep Data)</button>
+                              <button onClick={() => handleAction('reinstall', item.pkg)} className="sov-btn sov-btn-sm flex-1 bg-cyan-950/20 border-cyan-900/50 text-cyan-500">Reinstall (Keep Data)</button>
                           )}
                       </div>
                   </div>

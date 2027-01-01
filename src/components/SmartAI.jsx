@@ -1,10 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { pipeline, env } from '@xenova/transformers';
 
-env.allowLocalModels = false;
-env.useBrowserCache = true;
-// Optimize thread allocation to prevent CPU/RAM saturation
-env.backends.onnx.wasm.numThreads = 2; 
+// @xenova/transformers (deep class hierarchy + ONNX runtime) is lazily imported
+// inside initializeUniversalAI() so it cannot break app boot if it misbehaves.
 
 export function SmartAI({ onNavigate }) {
   const [engine, setEngine] = useState(null);
@@ -47,6 +44,12 @@ export function SmartAI({ onNavigate }) {
     setIsDownloading(true);
     setShowConfig(false);
     try {
+      const { pipeline, env } = await import('@xenova/transformers');
+      env.allowLocalModels = false;
+      env.useBrowserCache = true;
+      if (env.backends?.onnx?.wasm) {
+        env.backends.onnx.wasm.numThreads = 2;
+      }
       setDownloadText('Establishing Universal WASM Pipeline...');
       
       const generator = await pipeline('text-generation', selectedModel, { 
@@ -145,7 +148,7 @@ export function SmartAI({ onNavigate }) {
             {engine ? 'OPTIMIZED CPU ENGINE ACTIVE' : 'OFFLINE REASONING CORE'}
           </span>
         </div>
-        <button onClick={() => setShowConfig(!showConfig)} className="bg-zinc-900 border theme-accent-border theme-accent-text font-bold text-xs px-3 py-1.5 rounded-xl">
+        <button onClick={() => setShowConfig(!showConfig)} className="sov-btn sov-btn-ghost sov-btn-sm">
           ⚙️ Config
         </button>
       </div>
@@ -169,7 +172,7 @@ export function SmartAI({ onNavigate }) {
         <div className="bg-zinc-900/90 border border-zinc-800 p-4 rounded-3xl space-y-3 shrink-0 shadow-xl">
           <h3 className="text-xs font-bold text-white uppercase tracking-wider">🤖 Manual Load Weights</h3>
           <p className="text-[10px] text-zinc-400">Cached in IndexedDB. Will not auto-boot to save RAM.</p>
-          <button onClick={initializeUniversalAI} disabled={isDownloading} className="w-full py-2.5 theme-accent-bg text-black font-extrabold text-xs rounded-2xl shadow active:scale-95 disabled:opacity-50">
+          <button onClick={initializeUniversalAI} disabled={isDownloading} className="sov-btn sov-btn-primary sov-btn-block">
             {isDownloading ? `Initializing WASM...` : `Load ${selectedModel.split('/').pop()}`}
           </button>
           {isDownloading && (
@@ -210,7 +213,7 @@ export function SmartAI({ onNavigate }) {
 
       <form onSubmit={handleSend} className="flex gap-2 shrink-0 pt-1">
         <input type="text" value={inputQuery} onChange={(e) => setInputQuery(e.target.value)} placeholder="Enter prompt..." className="flex-1 bg-black border border-zinc-800 rounded-2xl px-4 py-3 text-xs text-white font-mono focus:outline-none" />
-        <button type="submit" disabled={isThinking} className="theme-accent-bg text-black font-extrabold text-xs px-5 py-3 rounded-2xl shadow disabled:opacity-50">SEND</button>
+        <button type="submit" disabled={isThinking} className="sov-btn sov-btn-primary">SEND</button>
       </form>
     </div>
   );

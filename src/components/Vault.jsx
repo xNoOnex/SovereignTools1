@@ -103,7 +103,7 @@ export function Vault({ onNavigate }) {
           <input type="range" min="8" max="64" value={genLen} onChange={e => setGenLen(e.target.value)} className="w-full accent-[var(--accent-text)] h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer" />
         </div>
 
-        <button onClick={generatePassword} className="w-full py-4 theme-accent-bg text-black font-black text-sm uppercase tracking-widest rounded-xl shadow-[0_0_15px_var(--glass-border)] active:scale-95 transition-transform">
+        <button onClick={generatePassword} className="sov-btn sov-btn-primary sov-btn-block sov-btn-lg">
           Generate Password
         </button>
 
@@ -112,7 +112,7 @@ export function Vault({ onNavigate }) {
           <span className={`font-mono text-sm truncate ${generatedPass === '...' ? 'text-zinc-600' : 'text-white'}`}>{generatedPass}</span>
           <button 
             onClick={() => { if(generatedPass !== '...') setDraftPass(generatedPass); }} 
-            className="shrink-0 bg-zinc-800 text-zinc-300 px-3 py-2 rounded-lg text-[10px] font-bold uppercase tracking-widest hover:text-white active:scale-95 transition-all border border-zinc-700"
+            className="sov-btn sov-btn-secondary sov-btn-sm shrink-0"
           >
             Auto-Fill ↓
           </button>
@@ -134,7 +134,7 @@ export function Vault({ onNavigate }) {
           <input type={showPass ? "text" : "password"} value={draftPass} onChange={e => setDraftPass(e.target.value)} placeholder="Password" className="flex-1 bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-4 text-xs text-white font-mono focus:outline-none focus:border-[var(--accent-text)] transition-colors" />
         </div>
 
-        <button onClick={saveCredential} className="w-full mt-2 py-4 theme-glass-panel text-white font-black text-sm uppercase tracking-widest rounded-xl shadow active:scale-95 transition-transform hover:bg-[var(--glass-border)]">
+        <button onClick={saveCredential} className="sov-btn sov-btn-secondary sov-btn-block sov-btn-lg mt-2">
           Save Credential
         </button>
       </div>
@@ -148,7 +148,7 @@ export function Vault({ onNavigate }) {
             <div key={cred.id} className="bg-zinc-900/80 backdrop-blur border border-zinc-800 p-4 rounded-2xl flex flex-col gap-3 shadow hover:border-zinc-700 transition-colors">
               <div className="flex justify-between items-center border-b border-zinc-800 pb-2">
                 <h4 className="text-sm font-bold text-white truncate">{cred.title}</h4>
-                <button onClick={() => deleteCredential(cred.id)} className="text-red-500 font-bold px-2 py-1 bg-red-950/30 rounded text-xs active:scale-95">✕</button>
+                <button onClick={() => deleteCredential(cred.id)} className="sov-btn sov-btn-danger sov-btn-sm">✕</button>
               </div>
               
               <div className="space-y-2">

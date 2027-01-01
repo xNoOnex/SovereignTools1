@@ -3,11 +3,10 @@ import { registerPlugin } from "@capacitor/core";
 
 const ShizukuRunner = registerPlugin('ShizukuRunner');
 
-export function Home({ onNavigate, navigateTo }) {
+export function Home({ onNavigate, navigateTo, currentMode = "BASIC" }) {
   const [panic, setPanic] = useState(false);
     const [shizukuStatus, setShizukuStatus] = useState("CHECKING");
     const [meshActive, setMeshActive] = useState(localStorage.getItem("sovereign_mesh_node") === "true");
-    const [currentMode, setCurrentMode] = useState("EXPERT");
 
     // DEFINED BEFORE USE-EFFECT TO PREVENT FATAL REACT CRASH
     const checkEngineStatus = async () => {
@@ -20,15 +19,7 @@ export function Home({ onNavigate, navigateTo }) {
     };
 
     useEffect(() => {
-        const syncMode = () => {
-            const savedMode = localStorage.getItem("sovereign_mode") || "EXPERT";
-            setCurrentMode(prev => prev !== savedMode ? savedMode : prev);
-        };
-        syncMode();
         checkEngineStatus();
-
-        const interval = setInterval(syncMode, 250);
-        return () => clearInterval(interval);
     }, []);
 
     const forceConnect = async () => {
@@ -100,7 +91,7 @@ export function Home({ onNavigate, navigateTo }) {
                     </p>
                     <button
                         onClick={() => { localStorage.setItem("sovereign_mesh_node", "true"); setMeshActive(true); }}
-                        className="w-full bg-orange-900/40 border border-orange-500/50 text-orange-400 py-3 rounded-xl text-[10px] font-black tracking-widest hover:bg-orange-500 hover:text-black transition-all active:scale-95 shadow-inner">
+                        className="sov-btn sov-btn-block sov-btn-lg bg-orange-900/40 border-orange-500/50 text-orange-400">
                         UNDERSTOOD: PERMANENTLY OPT-IN
                     </button>
                 </div>
@@ -132,15 +123,15 @@ export function Home({ onNavigate, navigateTo }) {
                         <p className="text-[10px] font-mono text-zinc-500 mt-1">Master Link for Root Modules</p>
                     </div>
                     {shizukuStatus === 'CONNECTED' ? (
-                        <span className="bg-emerald-900 text-white px-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-widest shadow-[0_0_15px_rgba(16,185,129,0.3)]">Linked</span>
+                        <span className="sov-btn sov-btn-sm bg-emerald-900 border-emerald-700 text-emerald-300">Linked</span>
                     ) : (
-                        <button onClick={forceConnect} className="bg-red-600 text-white px-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-widest active:scale-95 shadow-[0_0_15px_rgba(220,38,38,0.4)]">FORCE LINK</button>
+                        <button onClick={forceConnect} className="sov-btn sov-btn-danger-solid sov-btn-sm">FORCE LINK</button>
                     )}
                 </div>
             )}
 
             {/* Application Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-3">
                 {allTools.map(tool => {
                     // ABORT RENDERING EXPERT TOOLS IN BASIC MODE
                     if (currentMode === "BASIC" && tool.isExpert) return null;
@@ -150,18 +141,18 @@ export function Home({ onNavigate, navigateTo }) {
                         <button 
                             key={tool.id} 
                             onClick={() => { const nav = onNavigate || navigateTo; if(nav) nav(tool.id); }} 
-                            className="bg-zinc-900/80 border border-zinc-800 p-4 rounded-3xl flex flex-col items-start justify-start active:scale-95 transition-transform hover:border-[var(--accent-text)] shadow-lg text-left relative overflow-hidden group">
+                            className="sov-tile group">
                             
                             {tool.isExpert && (
-                                <div className="absolute top-0 right-0 w-8 h-8 rounded-bl-3xl flex items-start justify-end p-2 bg-red-500/20 text-red-500">
-                                    <span className="text-[9px] font-black">R</span>
+                                <div className="absolute top-0 right-0 w-9 h-9 rounded-bl-3xl flex items-start justify-end p-2 bg-red-500/20 text-red-500">
+                                    <span className="text-[10px] font-black">R</span>
                                 </div>
                             )}
                             
                             <div className="relative z-10 flex flex-col h-full w-full pointer-events-none">
-                                <span className="text-3xl mb-3">{tool.icon}</span>
-                                <span className="text-[13px] font-bold text-white mb-1 leading-tight group-hover:text-[var(--accent-text)] transition-colors">{tool.label}</span>
-                                <span className="text-[10px] text-zinc-500 font-mono leading-tight">{tool.desc}</span>
+                                <span className="sov-tile-icon">{tool.icon}</span>
+                                <span className="sov-tile-label group-hover:text-[var(--accent-text)] transition-colors">{tool.label}</span>
+                                <span className="sov-tile-desc">{tool.desc}</span>
                             </div>
                         </button>
                     );

@@ -3,7 +3,8 @@ import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
 import './index.css';
 
-class ErrorBoundary extends React.Component {
+const BaseComponent = React.Component || class {};
+class ErrorBoundary extends BaseComponent {
   constructor(props) {
     super(props);
     this.state = { hasError: false, error: null };

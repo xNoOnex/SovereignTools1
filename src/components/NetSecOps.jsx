@@ -125,7 +125,7 @@ export function NetSecOps({ onNavigate }) {
                  <span className="text-[10px] text-orange-500 font-bold bg-orange-950/40 px-2 py-0.5 rounded border border-orange-900/50 uppercase">Shizuku Shell Bridge</span>
              </div>
          </div>
-         <button onClick={() => activeTool ? closeTool() : (typeof onNavigate === 'function' ? onNavigate('home') : null)} className="w-8 h-8 rounded-full bg-zinc-900 flex items-center justify-center border border-zinc-700 active:scale-95 text-zinc-400 font-black">
+         <button onClick={() => activeTool ? closeTool() : (typeof onNavigate === 'function' ? onNavigate('home') : null)} className="sov-icon-btn font-black">
              {activeTool ? '←' : '✕'}
          </button>
       </div>
@@ -133,9 +133,9 @@ export function NetSecOps({ onNavigate }) {
       {!activeTool ? (
           <div className="grid grid-cols-2 gap-3 overflow-y-auto pb-10">
               {sysTools.map(tool => (
-                  <button key={tool.id} onClick={() => setActiveTool(tool)} className="bg-zinc-950 hover:bg-zinc-900 border border-zinc-800 p-4 rounded-2xl flex flex-col items-center justify-center text-center gap-2 active:scale-[0.98] transition-transform">
-                      <span className="text-3xl mb-1">{tool.icon}</span>
-                      <span className="text-[11px] font-bold text-white uppercase tracking-wider">{tool.name}</span>
+                  <button key={tool.id} onClick={() => setActiveTool(tool)} className="sov-tile items-center justify-center text-center">
+                      <span className="sov-tile-icon">{tool.icon}</span>
+                      <span className="sov-tile-label text-[13px]">{tool.name}</span>
                   </button>
               ))}
           </div>
@@ -166,7 +166,7 @@ export function NetSecOps({ onNavigate }) {
               <button 
                   onClick={handleExecute}
                   disabled={isRunning}
-                  className={`w-full py-4 rounded-xl text-xs font-black uppercase tracking-widest border mb-3 shrink-0 transition-all ${isRunning ? 'bg-zinc-900 text-zinc-500 border-zinc-800' : 'bg-orange-600/20 text-orange-500 border-orange-500/50 hover:bg-orange-600/40 active:scale-[0.98]'}`}
+                  className={`sov-btn sov-btn-block sov-btn-lg mb-3 shrink-0 ${isRunning ? 'sov-btn-secondary' : 'bg-orange-600/20 text-orange-500 border-orange-500/50'}`}
               >
                   {isRunning ? 'Executing Sequence...' : 'Execute Sequence'}
               </button>
